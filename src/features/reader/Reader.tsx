@@ -33,6 +33,7 @@
  */
 
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import { useMemo } from 'react'
 import type {
   Article,
   Paragraph,
@@ -42,6 +43,11 @@ import type {
   WordHit,
 } from '@/types'
 import { getSentencesByParagraph } from '@/lib/article'
+import {
+  analyzeDifficulty,
+  describeParagraph,
+  normalizeParagraphScores,
+} from '@/lib/difficulty'
 import { tokenizeWords } from '@/lib/tokenize'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 
@@ -116,6 +122,17 @@ export function Reader({
       ]
     : [{ page: 0, paragraphs: article.paragraphs }]
 
+  /* 文章难度标注：只算一次，切文章才重算 */
+  const difficulty = useMemo(() => analyzeDifficulty(article), [article])
+  const paragraphBars = useMemo(
+    () => normalizeParagraphScores(difficulty.paragraphs),
+    [difficulty],
+  )
+  const hardSentenceTitles = difficulty.hardSentences
+    .slice(0, 3)
+    .map((s, i) => `${i + 1}. ${s.reasons.join('、')}：${s.text.slice(0, 48)}…`)
+    .join('\n')
+
   return (
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read">
@@ -126,10 +143,43 @@ export function Reader({
           <span>{article.source}</span>
           {article.author && <span>· {article.author}</span>}
           <span>· 约 {article.readingMinutes} 分钟</span>
+
+          {/* 难度等级：赛题基础功能「文章难度标注」 */}
+          <span
+            className="tag tag--level"
+            data-level={difficulty.level}
+            title={difficulty.summary}
+          >
+            难度 {difficulty.level} · {difficulty.labelZh}
+          </span>
+
+          {difficulty.hardSentences.length > 0 && (
+            <span className="tag" title={hardSentenceTitles}>
+              长难句 {difficulty.hardSentences.length} 句
+            </span>
+          )}
+
           <span className="tag" title="来源授权说明">
             {article.license}
           </span>
         </div>
+
+        {/* 各段难度分布：一眼看出哪段最吃力，可以先跳过 */}
+        {paragraphBars.length > 1 && (
+          <div className="diffbar" aria-label="各段难度分布">
+            {paragraphBars.map((p) => {
+              const label = describeParagraph(p.score)
+              return (
+                <i
+                  key={p.paragraphId}
+                  className="diffbar__cell"
+                  data-level={p.score >= 75 ? 'hard' : p.score >= 40 ? 'mid' : 'easy'}
+                  title={`第 ${p.index + 1} 段 · ${label}`}
+                />
+              )
+            })}
+          </div>
+        )}
 
         <div className="read__rule" />
 

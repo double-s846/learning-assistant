@@ -6,7 +6,7 @@
  * 因此放在最显眼的位置（也出现在顶栏的 seg 切换里）。
  */
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReadingMode, Settings, ThemeMode } from '@/types'
 import { clearAll, exportSnapshot, importSnapshot } from '@/lib/storage'
 
@@ -28,9 +28,32 @@ const MODES: Array<{ value: ReadingMode; label: string }> = [
   { value: 'study', label: '学习' },
 ]
 
+/**
+ * 列出可选的朗读音色：只保留英语音色，本地音色排前面。
+ * 在线音色（如 Chrome 的 "Google US English"）在访问不了其服务时不会出声，
+ * 所以标注出来，让用户自己判断。
+ */
+function listEnglishVoices(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return []
+  return window.speechSynthesis
+    .getVoices()
+    .filter((v) => /^en/i.test(v.lang ?? ''))
+    .sort((a, b) => Number(b.localService) - Number(a.localService))
+}
+
 export function SettingsMenu({ open, settings, onChange, onClose }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
+
+  /* 音色列表是异步加载的，首次可能为空，需要监听 voiceschanged */
+  useEffect(() => {
+    if (!open) return
+    const load = () => setVoices(listEnglishVoices())
+    load()
+    window.speechSynthesis?.addEventListener('voiceschanged', load)
+    return () => window.speechSynthesis?.removeEventListener('voiceschanged', load)
+  }, [open])
 
   if (!open) return null
 
@@ -136,6 +159,30 @@ export function SettingsMenu({ open, settings, onChange, onClose }: Props) {
             value={settings.ttsRate}
             onChange={(e) => onChange({ ttsRate: Number(e.target.value) })}
           />
+        </div>
+
+        {/* 音色选择：只列出英语音色 +「系统默认」。
+            本地音色优先排在前面 —— 在线音色（Google US English 等）网络不通时不会出声。 */}
+        <div className="field" style={{ marginTop: 4 }}>
+          <label htmlFor="tts-voice">朗读音色</label>
+          <select
+            id="tts-voice"
+            value={settings.ttsVoice ?? ''}
+            onChange={(e) => onChange({ ttsVoice: e.target.value || undefined })}
+          >
+            <option value="">自动（优先本地英语音色）</option>
+            {voices.map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.name} — {v.lang}
+                {v.localService ? '（本地）' : '（在线，需联网）'}
+              </option>
+            ))}
+          </select>
+          <span className="hint">
+            {voices.length === 0
+              ? '系统没有检测到可用音色，请先安装英语语音包。'
+              : '本地音色离线可用；在线音色需要能访问对应服务。'}
+          </span>
         </div>
 
         <div className="menu__row">

@@ -367,6 +367,55 @@
   word-break: break-word;
 }
 
+/* ------------------------------------------- 文章难度标注（基础功能第 5 项） */
+.tag--level {
+  font-weight: 600;
+}
+
+.tag--level[data-level='A2'],
+.tag--level[data-level='B1'] {
+  background: color-mix(in srgb, #6aa84f 22%, transparent);
+  color: #3f6b2f;
+}
+
+.tag--level[data-level='B2'] {
+  background: color-mix(in srgb, #d4a017 24%, transparent);
+  color: #8a6a10;
+}
+
+.tag--level[data-level='C1'],
+.tag--level[data-level='C2'] {
+  background: color-mix(in srgb, #b5482f 22%, transparent);
+  color: #8a3520;
+}
+
+/* 各段难度分布条：每格一段，颜色由易到难，悬停看第几段 */
+.diffbar {
+  display: flex;
+  gap: 3px;
+  margin: -12px 0 24px;
+  height: 6px;
+}
+
+.diffbar__cell {
+  flex: 1;
+  min-width: 6px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.diffbar__cell[data-level='easy'] {
+  background: color-mix(in srgb, #6aa84f 55%, transparent);
+}
+
+.diffbar__cell[data-level='mid'] {
+  background: color-mix(in srgb, #d4a017 65%, transparent);
+}
+
+.diffbar__cell[data-level='hard'] {
+  background: color-mix(in srgb, #b5482f 65%, transparent);
+}
+
 /* ------------------------------------------------------------ 长句解析 */
 .sentence-view {
   margin: 10px 0 0;
