@@ -178,7 +178,7 @@ analyzeSentence(text, { sentenceId })
 
 ## 9. 测试策略
 
-已落地 **44 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
+已落地 **50 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
 **不引入任何测试框架**）：
 
 | 测试文件 | 用例数 | 覆盖 |
@@ -190,6 +190,7 @@ analyzeSentence(text, { sentenceId })
 | `tests/pdf-figures.test.mjs` | 6 | PDF 图片区域识别、剪裁边界、整页扫描件去重 |
 | `tests/pdf-pages.test.mjs` | 2 | 页码 / 图片标记切分 |
 | `tests/translate.test.mjs` | 2 | 翻译降级（失败返回 null） |
+| `tests/tts-order.test.mjs` | 6 | 朗读顺序：末句 +1、首句 −1、id 对不上时从头开始 |
 
 选这些用例的原则：**只测"错了也很难在界面上看出来"的纯函数。**
 

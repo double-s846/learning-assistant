@@ -69,7 +69,7 @@ npm run lint       # ESLint 检查
 npm test           # 单元测试（node:test，覆盖切句/切词/词形还原/间隔重复/长句解析）
 ```
 
-**当前测试覆盖**：44 个用例（tokenize 12 / srs 9 / clause 8 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2），
+**当前测试覆盖**：50 个用例（tokenize 12 / srs 9 / clause 8 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6），
 全部针对"错了也很难在界面上看出来"的纯函数 ——
 切句的缩写与小数边界、字符区间能否精确还原原文、词形还原候选链、SRS 盒子在 0/5 边界的进退、
 日历 key 的本地时区处理、长句解析的从句切分与主干抽取，以及 PDF 双栏顺序、断行修复、
@@ -97,7 +97,7 @@ npm test           # 单元测试（node:test，覆盖切句/切词/词形还原
 | 5 | **生词卡日历 + 复习到期提醒** | ✅ | `features/review` 复习评分、日历热力图与每日目标，复用 `lib/srs.ts` |
 | 6 | **阅读进度与打勾标记**：段落级已读、文章百分比 | ✅ | `features/reader/Reader.tsx`、侧栏进度条 |
 | 7 | **长句解析**：切分句子成分并给出中文讲解 | ✅ | `lib/clause.ts`（离线规则层）、`features/parse` |
-| 8 | **TTS 朗读**：逐句朗读 + 当前句高亮 | 📋 | 模块 E，使用浏览器原生 `SpeechSynthesis` |
+| 8 | **TTS 朗读**：逐句朗读 + 当前句高亮 + 自动滚动 | ✅ | `features/tts`（原生 `SpeechSynthesis`，零依赖、离线可用） |
 
 ### 进阶功能
 
@@ -278,11 +278,13 @@ PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.githu
 - [x] 工程地基、数据契约、存储层
 - [x] 阅读器、导入、双模式、进度打勾、设置与备份
 - [x] 查词三级降级、生词卡基础版
-- [x] 单元测试（`npm test`，28 个用例覆盖 tokenize / srs / clause）
+- [x] 单元测试（`npm test`，50 个用例）
 - [x] **长句解析规则层**（模块 D）：从句切分 + 主干抽取 + 成分中文讲解，离线可用
-- [x] 复习队列 + 日历热力图（模块 C）
-- [ ] TTS 逐句朗读与高亮跟读（模块 E）
+- [x] 复习队列 + 日历热力图（模块 C，jz-Gong10）
+- [x] PDF 论文图文导入（模块 C 附带）
+- [x] **TTS 逐句朗读与高亮跟读**（模块 E）：原生语音合成 + 自动滚动 + 语速控制
 - [ ] 长句解析的 LLM 增强（可选，需自备 key，失败自动回落规则层）
+- [ ] 生词本搜索/筛选/标签/CSV 导出（模块 B，Selena 进行中）
 - [ ] storage / dict 的测试（需先补 localStorage 与 fetch 的打桩）
 - [ ] 演示视频与评测评分解读（`docs/DEMO.md`）
 

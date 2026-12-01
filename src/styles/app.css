@@ -299,6 +299,74 @@
   background: color-mix(in srgb, var(--mark) 42%, transparent);
 }
 
+/* 朗读当前句：比解析焦点更醒目，左侧带一条强调边（模块 E） */
+.sent--speaking {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  border-radius: 3px;
+}
+
+/* ------------------------------------------------------------ 朗读控制条（模块 E） */
+.tts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.tts__rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 4px;
+}
+
+.tts__rate input[type='range'] {
+  width: 66px;
+}
+
+/* 朗读出问题时给一个可见提示，而不是"点了没反应"（模块 E） */
+.tts__error {
+  color: var(--danger);
+  font-size: 13px;
+  cursor: help;
+}
+
+/* 朗读自检报告（模块 E） */
+.diag {
+  margin: 0;
+  padding: 12px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+}
+
+.diag__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.diag__body {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ------------------------------------------------------------ 长句解析 */
 .sentence-view {
   margin: 10px 0 0;
