@@ -19,8 +19,10 @@ import { SettingsMenu } from '@/features/settings/SettingsMenu'
 import { ClauseMarks } from '@/features/parse/ClauseMarks'
 import { ParsePanel } from '@/features/parse/ParsePanel'
 import { ReviewPanel } from '@/features/review/ReviewPanel'
+import { TtsBar } from '@/features/tts/TtsBar'
+import { useTTS } from '@/features/tts/useTTS'
 import { SAMPLE_ARTICLES } from '@/data/sample-articles'
-import { articleFromSeed, buildArticle } from '@/lib/article'
+import { articleFromSeed, buildArticle, getSentences } from '@/lib/article'
 import type { ArticleInput } from '@/lib/article'
 import { useArticles, useProgressList, useSettings, useVocab } from '@/lib/hooks'
 import { articlesStore, isSeeded, markSeeded, progressStore, pdfFileStore } from '@/lib/storage'
@@ -41,6 +43,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [selection, setSelection] = useState<WordSelection | null>(null)
   const [parseTarget, setParseTarget] = useState<{ sentenceId: string; text: string } | null>(null)
+  /** 朗读自检报告（点顶栏 ? 生成），显示在顶栏下方，方便直接截图反馈 */
+  const [ttsDiag, setTtsDiag] = useState<string | null>(null)
 
   /* 首次启动灌入示例文章：保证评委打开就有内容可读 */
   useEffect(() => {
@@ -61,6 +65,33 @@ export default function App() {
   const article = articles.find((a) => a.id === currentId) ?? articles[0]
   const progress = progressList.find((p) => p.articleId === article?.id)
   const dueCount = buildReviewQueue(vocab).length
+
+  /* ---------------- 模块 E：逐句朗读 ---------------- */
+  const tts = useTTS({ rate: settings.ttsRate, voiceName: settings.ttsVoice })
+
+  /** 朗读进度（第几句 / 共几句），给顶栏显示 */
+  const ttsPosition = useMemo(() => {
+    if (!article || !tts.activeSentenceId) return undefined
+    const list = getSentences(article).filter((s) => s.text.trim().length > 0)
+    const index = list.findIndex((s) => s.id === tts.activeSentenceId)
+    return index >= 0 ? { index: index + 1, total: list.length } : undefined
+  }, [article, tts.activeSentenceId])
+
+  /** 换文章时先停声，否则会继续念上一段 */
+  function selectArticle(id: string) {
+    tts.stop()
+    setCurrentId(id)
+  }
+
+  /**
+   * 朗读跟随：把当前句滚到视口中间。
+   * 用 `data-sentence-id`（Reader 已输出该属性），所以不需要改 Reader.tsx。
+   */
+  useEffect(() => {
+    if (!tts.activeSentenceId) return
+    const node = document.querySelector(`[data-sentence-id="${tts.activeSentenceId}"]`)
+    node?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [tts.activeSentenceId])
 
   function toggleParagraph(paragraphId: string) {
     if (!article) return
@@ -107,13 +138,13 @@ export default function App() {
 
   /**
    * 装饰层装配。这里是**唯一**把各模块能力接进阅读器的地方：
-   *   已接：生词下划线（模块 B 的数据）、解析焦点句（模块 D）
-   *   待接：sentenceClassName ← TTS 当前句（模块 E），与焦点句合并即可
+   *   已接：生词下划线（模块 B）、解析焦点句（模块 D）、朗读当前句（模块 E）
    * 各模块只提供"纯函数"，不需要碰 Reader.tsx。
    */
   const decorations = useMemo<ReaderDecorations>(() => {
     const savedLemmas = new Set(vocab.map((v) => v.lemma))
     const focusedSentenceId = parseTarget?.sentenceId
+    const speakingSentenceId = tts.activeSentenceId
 
     return {
       renderSentenceOverlay: (sentence) => settings.mode === 'study' ? <ClauseMarks sentence={sentence} /> : null,
@@ -121,11 +152,15 @@ export default function App() {
         settings.mode === 'study' && savedLemmas.has(word.toLowerCase())
           ? 'w--saved'
           : undefined,
-      // 正在看解析的那一句给出焦点底色，避免面板关掉后不知道刚才是哪一句
-      sentenceClassName: (sentence) =>
-        sentence.id === focusedSentenceId ? 'sent--focus' : undefined,
+      sentenceClassName: (sentence) => {
+        // 朗读优先：正在念的那句要有明显高亮
+        if (sentence.id === speakingSentenceId) return 'sent--speaking'
+        // 正在看解析的那一句给出焦点底色，避免面板关掉后不知道刚才是哪一句
+        if (sentence.id === focusedSentenceId) return 'sent--focus'
+        return undefined
+      },
     }
-  }, [vocab, settings.mode, parseTarget])
+  }, [vocab, settings.mode, parseTarget, tts.activeSentenceId])
 
   return (
     <div className="app">
@@ -135,7 +170,7 @@ export default function App() {
         currentId={article?.id}
         vocabCount={vocab.length}
         dueCount={dueCount}
-        onSelect={setCurrentId}
+        onSelect={selectArticle}
         onImport={() => setImportOpen(true)}
         onOpenVocab={() => setVocabOpen(true)}
       />
@@ -177,6 +212,21 @@ export default function App() {
             生词本 {vocab.length}
           </button>
 
+          <TtsBar
+            status={tts.status}
+            supported={tts.supported}
+            rate={settings.ttsRate}
+            position={ttsPosition}
+            error={tts.error}
+            onPlay={() => article && tts.play(article)}
+            onPause={tts.pause}
+            onResume={tts.resume}
+            onStop={tts.stop}
+            onSkip={tts.skip}
+            onRateChange={(next) => updateSettings({ ttsRate: next })}
+            onDiagnose={async () => setTtsDiag(await tts.diagnose())}
+          />
+
           <button className="btn" onClick={() => setImportOpen(true)}>
             导入文章
           </button>
@@ -198,6 +248,21 @@ export default function App() {
             ⚙ 设置
           </button>
         </header>
+
+        {ttsDiag && (
+          <div className="diag" role="status">
+            <div className="diag__head">
+              <strong>朗读自检结果</strong>
+              <button className="btn btn--ghost" onClick={() => setTtsDiag(null)}>
+                关闭
+              </button>
+            </div>
+            <pre className="diag__body">{ttsDiag}</pre>
+            <p className="hint" style={{ margin: '6px 0 0' }}>
+              把这段文字截图发我即可定位问题。
+            </p>
+          </div>
+        )}
 
         {article ? (
           <Reader
@@ -232,7 +297,7 @@ export default function App() {
         entries={vocab}
         onClose={() => setVocabOpen(false)}
         onOpenArticle={(id) => {
-          setCurrentId(id)
+          selectArticle(id)
           setVocabOpen(false)
         }}
       />
