@@ -178,7 +178,7 @@ analyzeSentence(text, { sentenceId })
 
 ## 9. 测试策略
 
-已落地 **50 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
+已落地 **64 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
 **不引入任何测试框架**）：
 
 | 测试文件 | 用例数 | 覆盖 |
@@ -186,6 +186,7 @@ analyzeSentence(text, { sentenceId })
 | `tests/tokenize.test.mjs` | 12 | 切段 / 切句 / 切词 / 词形还原 |
 | `tests/srs.test.mjs` | 9 | 间隔重复、日历聚合、本地时区 |
 | `tests/clause.test.mjs` | 8 | 长句解析：从句切分、主干抽取、区间一致 |
+| `tests/parse-enhancements.test.mjs` | 14 | 模块 D 增强：正文标注、解析缓存、接触/并列从句、LLM 失败回退 |
 | `tests/pdf-text.test.mjs` | 5 | PDF 双栏顺序、断行修复、中文换行 |
 | `tests/pdf-figures.test.mjs` | 6 | PDF 图片区域识别、剪裁边界、整页扫描件去重 |
 | `tests/pdf-pages.test.mjs` | 2 | 页码 / 图片标记切分 |
