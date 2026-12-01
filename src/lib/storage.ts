@@ -33,6 +33,8 @@ export const STORAGE_KEYS = {
   settings: `${NS}:settings`,
   parseCache: `${NS}:parse-cache`,
   seeded: `${NS}:seeded`,
+  /** 阅读打卡日期集合，元素是本地时区的 YYYY-MM-DD */
+  checkin: `${NS}:checkin`,
 } as const
 
 // Version 2 adds optional PDF references/files; existing v1 text data needs no rewrite.
@@ -217,6 +219,27 @@ export const settingsStore = {
     return next
   },
   subscribe: (fn: Listener) => subscribe(STORAGE_KEYS.settings, fn),
+}
+
+/**
+ * 阅读打卡（赛题基础功能「阅读进度与打卡日历」）。
+ * 只存日期字符串集合，一天一条，重复写入是幂等的。
+ */
+export const checkinStore = {
+  all: (): string[] => read<string[]>(STORAGE_KEYS.checkin, []),
+  save: (days: string[]) => write(STORAGE_KEYS.checkin, days),
+  /** 记录某一天（默认今天）；已存在则不重复写入，返回是否新打卡 */
+  mark(day: string): boolean {
+    const days = checkinStore.all()
+    if (days.includes(day)) return false
+    // 排序后保存，方便日历按顺序读取
+    checkinStore.save([...days, day].sort())
+    return true
+  },
+  clear(): void {
+    checkinStore.save([])
+  },
+  subscribe: (fn: Listener) => subscribe(STORAGE_KEYS.checkin, fn),
 }
 
 /* ------------------------------------------------------------ 备份迁移 */

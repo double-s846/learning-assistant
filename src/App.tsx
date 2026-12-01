@@ -19,13 +19,15 @@ import { SettingsMenu } from '@/features/settings/SettingsMenu'
 import { ClauseMarks } from '@/features/parse/ClauseMarks'
 import { ParsePanel } from '@/features/parse/ParsePanel'
 import { ReviewPanel } from '@/features/review/ReviewPanel'
+import { CheckinCalendar } from '@/features/checkin/CheckinCalendar'
 import { TtsBar } from '@/features/tts/TtsBar'
 import { useTTS } from '@/features/tts/useTTS'
 import { SAMPLE_ARTICLES } from '@/data/sample-articles'
 import { articleFromSeed, buildArticle, getSentences } from '@/lib/article'
 import type { ArticleInput } from '@/lib/article'
 import { useArticles, useProgressList, useSettings, useVocab } from '@/lib/hooks'
-import { articlesStore, isSeeded, markSeeded, progressStore, pdfFileStore } from '@/lib/storage'
+import { articlesStore, checkinStore, isSeeded, markSeeded, progressStore, pdfFileStore } from '@/lib/storage'
+import { toKey } from '@/lib/checkin'
 import { buildReviewQueue } from '@/lib/srs'
 
 import '@/styles/app.css'
@@ -92,6 +94,15 @@ export default function App() {
     const node = document.querySelector(`[data-sentence-id="${tts.activeSentenceId}"]`)
     node?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [tts.activeSentenceId])
+
+  /**
+   * 阅读打卡：只要当前有文章在阅读区，就把今天记为已读。
+   * 一天只写一次（checkinStore.mark 是幂等的），重复触发不会产生多余数据。
+   */
+  useEffect(() => {
+    if (!article) return
+    checkinStore.mark(toKey(new Date()))
+  }, [article])
 
   function toggleParagraph(paragraphId: string) {
     if (!article) return
@@ -173,6 +184,7 @@ export default function App() {
         onSelect={selectArticle}
         onImport={() => setImportOpen(true)}
         onOpenVocab={() => setVocabOpen(true)}
+        footer={<CheckinCalendar />}
       />
 
       <main className="main">
