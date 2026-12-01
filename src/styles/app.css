@@ -416,6 +416,75 @@
   background: color-mix(in srgb, #b5482f 65%, transparent);
 }
 
+/* ------------------------------------------- 阅读打卡日历（基础功能第 4 项） */
+.checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.checkin__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.checkin__streak {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.checkin__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.checkin__week {
+  text-align: center;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.checkin__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  background: transparent;
+}
+
+.checkin__cell[data-out='true'] {
+  opacity: 0.35;
+}
+
+.checkin__cell[data-future='true'] {
+  opacity: 0.25;
+}
+
+.checkin__cell[data-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 72%, transparent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.checkin__cell[data-today='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.checkin__msg {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 /* ------------------------------------------------------------ 长句解析 */
 .sentence-view {
   margin: 10px 0 0;

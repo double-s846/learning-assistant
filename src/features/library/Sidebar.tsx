@@ -6,6 +6,7 @@
  * 段落级勾选 → 汇总成文章级百分比 → 侧栏一眼看到读了多少。
  */
 
+import type { ReactNode } from 'react'
 import type { Article, ReadingProgress } from '@/types'
 
 interface Props {
@@ -17,6 +18,8 @@ interface Props {
   onSelect: (id: string) => void
   onImport: () => void
   onOpenVocab: () => void
+  /** 侧栏底部的插槽：由 App 传入打卡日历等与阅读库无关的模块（避免 features 之间互相 import） */
+  footer?: ReactNode
 }
 
 export function Sidebar({
@@ -28,6 +31,7 @@ export function Sidebar({
   onSelect,
   onImport,
   onOpenVocab,
+  footer,
 }: Props) {
   return (
     <aside className="side">
@@ -89,6 +93,7 @@ export function Sidebar({
       </div>
 
       <div className="side__foot">
+        {footer}
         <span className="hint">
           数据保存在本机浏览器，无需登录。可在设置里导出备份。
         </span>
