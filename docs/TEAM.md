@@ -128,9 +128,9 @@ API 细节见 `src/features/reader/README.md`。
 
 ### 每个模块的第一步（完整清单见 ONBOARDING.md）
 
-**模块 B（Selena）**：读 `src/features/vocab/README.md` → 跑起来点 3 个词进生词本 →
-在 `VocabDrawer.tsx` 顶部加搜索框与"按文章筛选"下拉。第一个提交写
-`feat(vocab): 生词本支持搜索与按文章筛选`。
+**模块 B（Selena）· ✅ 已完成并合入 main**（PR #7）：生词本搜索（单词/词元/中英释义）、
+按文章/盒子/标签筛选、标签增删、批量删除、CSV 导出（UTF-8 BOM）。实现集中在
+`src/features/vocab/VocabDrawer.tsx` 与 `vocab.css`，未触碰公共层。
 
 **模块 C（宫霁祯）**：`ReviewPanel.tsx` 与 `CalendarHeatmap.tsx` 已实现复习卡片、三档评分、
 月历筛选和新增生词目标，并已适配当前阅读器插槽。后续可基于 `VocabEntry.reviews` 补记忆曲线；

@@ -9,20 +9,48 @@
 
 **团队**：码力同行 · 开源实践挑战 —— 赛道一（基础创新项目）赛题 1「外刊学习助手」，共 4 人。
 
-| 成员 | GitHub | 个人分支 | 提交数 | 负责范围 |
+| 成员 | GitHub | 个人分支 | 提交数<br>（main 上） | 负责范围 |
 |---|---|---|---|---|
-| double-s846（负责人） | [@double-s846](https://github.com/double-s846) | `dev/double-s846` | 16 | **地基与架构**：工程脚手架、数据契约、存储层、文本处理、查词降级、SRS 算法、阅读器与装饰层插槽、双模式、导入、设置与备份、**长句解析规则层**、单元测试、全部文档、集成（含跨分支冲突解决）与演示；**模块 E 朗读跟读** |
-| Selena | [@Selena14111](https://github.com/Selena14111) | `dev/Selena14111-b` | 0 | **模块 B** 生词本搜索、按文章/盒子筛选、标签、批量删除、CSV 导出 |
-| 宫霁祯 | [@jz-Gong10](https://github.com/jz-Gong10) | `dev/jz-Gong10-c` | 见 §4 Git 记录 | **模块 C** 复习卡片、三档评分、热力图与每日目标 ＋ **PDF 论文图文导入** ＋ 中文查词自动翻译降级；记忆曲线待补 |
-| zouyujing | [@zouyujing20070207](https://github.com/zouyujing20070207) | `dev/zouyujing20070207-d` | 0 | **模块 D** 长句解析增强：正文内联标注、接触/并列从句识别、解析缓存、可选 LLM 增强、补测试 |
+| double-s846（负责人） | [@double-s846](https://github.com/double-s846) | `dev/double-s846` | **28** | **地基与架构**：工程脚手架、数据契约、存储层、文本处理、查词降级、SRS 算法、阅读器与**装饰层插槽**、双模式、导入、设置与备份、**长句解析规则层**、单元测试、分支与协作规范、全部文档、集成（含跨分支冲突解决）、演示脚本；**模块 E 朗读跟读** |
+| zouyujing20070207 | [@zouyujing20070207](https://github.com/zouyujing20070207) | `dev/zouyujing20070207-d` | **6** | **模块 D 增强**：正文内联标注 `ClauseMarks`、解析结果缓存、接触/并列从句加固、可选的 LLM 增强与失败回退、14 个新增测试、集成说明 |
+| 宫霁祯（jz-Gong10） | [@jz-Gong10](https://github.com/jz-Gong10) | `dev/jz-Gong10-c` | **5** | **模块 C**：复习卡片、三档评分、日历热力图、记忆曲线、每日目标；另完成 **PDF 论文图文导入** 与 **中文查词自动翻译降级** |
+| Selena | [@Selena14111](https://github.com/Selena14111) | `dev/Selena14111-b` | **2** | **模块 B**：生词本搜索（单词/词元/中英释义）、按文章/盒子/标签筛选、标签增删、批量删除、CSV 导出（UTF-8 BOM） |
 
-> 说明：
-> 1. 早期提交的 author 均为 `double-s846`（地基与公共层）。宫霁祯从 `dev/jz-Gong10-c` 起以自己账号提交，
->    已体现在上方记录中；其余成员开始提交后同样自动出现。
-> 2. 提交数以 `git shortlog -sne` 的输出为准（见 §4），本表随开发进展更新。
-> 3. 分支名已固定，**不要改名**，否则 PR 记录会断。
-> 4. PDF 导入与中文翻译属于「进阶功能」，由宫霁祯在模块 C 之外一并完成，已在 `docs/AI_USAGE.md` 记录。
-> 4. 每人的具体交付清单与验收标准见 [ONBOARDING.md](ONBOARDING.md)。
+> **作者名与邮箱对照**（重要，评审复核时会用到）
+>
+> 各人的 Git 本地配置不同，同一个成员在提交记录里可能出现两个名字，但**邮箱一致**：
+>
+> | 成员 | 提交里出现过的名字 | 邮箱 |
+> |---|---|---|
+> | double-s846 | `double-s846`、`JINGYI SUN` | 3327427208@qq.com |
+> | zouyujing20070207 | `zouyujing20070207`、`邹雨婧` | lijinyulm@163.com |
+> | 宫霁祯 | `jz-Gong10`、`JiZhen Gong` | 16240058@qq.com |
+> | Selena | `Selena` | 1411109452@qq.com |
+>
+> 因此**统计提交数要按邮箱聚合**，直接看名字会得到碎片化结果：
+>
+> ```bash
+> git log main --format='%ae' | sort | uniq -c | sort -rn
+> ```
+>
+> 本表的数字就是这条命令的输出。
+
+### 已合并的 PR 记录
+
+| PR | 标题 | 作者 | 合入内容 |
+|---|---|---|---|
+| [#1](https://github.com/double-s846/learning-assistant/pull/1) | 阅读器插槽重构 + 长句解析规则层 + 分工与开工文档 | double-s846 | 插槽重构、28 个测试、全部协作文档 |
+| [#2](https://github.com/double-s846/learning-assistant/pull/2) | 模块 C 复习日历 + PDF 导入 | jz-Gong10 | 模块 C、PDF 图文导入、中文查词翻译 |
+| [#4](https://github.com/double-s846/learning-assistant/pull/4) | 模块 D 长句解析增强 | zouyujing20070207 | 正文内联标注、缓存、LLM 可选增强、14 个测试 |
+| [#5](https://github.com/double-s846/learning-assistant/pull/5) | 模块 E 朗读跟读 | double-s846 | 逐句朗读、高亮跟随、自动滚动、自检诊断 |
+| [#6](https://github.com/double-s846/learning-assistant/pull/6) | 演示视频分镜脚本 | double-s846 | `docs/DEMO.md` |
+| [#7](https://github.com/double-s846/learning-assistant/pull/7) | 模块 B 生词本强化 | Selena14111 | 搜索、筛选、标签、批量删除、CSV 导出 |
+| [#3](https://github.com/double-s846/learning-assistant/pull/3) | 模块 C 合并适配 | double-s846 | 解决 C 与插槽重构的冲突（双方逻辑均保留） |
+
+> 说明：早期提交的 author 均为 `double-s846`（地基与公共层由负责人先行搭建），
+> 三名成员从各自分支开始以本人账号提交。PDF 导入与中文翻译属「进阶功能」，
+> 由宫霁祯在模块 C 之外一并完成，已在 `docs/AI_USAGE.md` 记录。
+> 每人的交付清单与验收标准见 [ONBOARDING.md](ONBOARDING.md)。
 
 ---
 
@@ -83,10 +111,10 @@ D 的规则层由负责人先行完成（避免卡住基础功能点），接手
 | `package.json`、`tsconfig*.json`、`vite.config.ts`、`eslint.config.js` | double-s846 |
 | `src/types.ts`、`src/lib/**`、`src/data/**` | double-s846（**公共层，改动需全组同意**） |
 | `src/features/reader/**`、`library/**`、`settings/**` | double-s846 |
-| `src/features/vocab/**` | double-s846 搭基线 → **模块 B 扩展** |
-| `src/features/review/**` | **模块 C**：jz-Gong10 实现复习面板与日历热力图 |
-| `src/features/parse/**` | double-s846 搭契约与面板 → **模块 D 实现解析** |
-| `src/features/tts/**` | **模块 E**（当前仅 README） |
+| `src/features/vocab/**` | double-s846 搭基线 → **模块 B：Selena14111** 扩展（搜索/筛选/标签/删除/CSV） |
+| `src/features/review/**` | **模块 C：jz-Gong10**（复习面板、三档评分、日历热力图） |
+| `src/features/parse/**` | double-s846 搭契约与规则层 → **模块 D：zouyujing20070207** 增强（ClauseMarks/缓存/LLM） |
+| `src/features/tts/**` | **模块 E：double-s846**（useTTS、TtsBar、order） |
 | `tests/**`、`docs/**`、`README.md` | double-s846 起草 → 各成员补充自己模块的部分 |
 
 ---
