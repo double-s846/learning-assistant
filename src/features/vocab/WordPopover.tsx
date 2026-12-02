@@ -125,6 +125,12 @@ export function WordPopover({ selection, onClose }: Props) {
 
   return (
     <div className="pop" ref={boxRef} style={style} role="dialog" aria-label="查词">
+      {/* 四角十字规矩线：印刷套准标记，设计稿要求的记忆点 */}
+      <span className="pop__cross pop__cross--tl" aria-hidden="true" />
+      <span className="pop__cross pop__cross--tr" aria-hidden="true" />
+      <span className="pop__cross pop__cross--bl" aria-hidden="true" />
+      <span className="pop__cross pop__cross--br" aria-hidden="true" />
+
       <div className="pop__head">
         <span className="pop__word">{selection.word}</span>
         {result?.phonetic && <span className="pop__phonetic">{result.phonetic}</span>}

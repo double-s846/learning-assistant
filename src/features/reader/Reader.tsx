@@ -43,11 +43,7 @@ import type {
   WordHit,
 } from '@/types'
 import { getSentencesByParagraph } from '@/lib/article'
-import {
-  analyzeDifficulty,
-  describeParagraph,
-  normalizeParagraphScores,
-} from '@/lib/difficulty'
+import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { tokenizeWords } from '@/lib/tokenize'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 
@@ -124,10 +120,21 @@ export function Reader({
 
   /* 文章难度标注：只算一次，切文章才重算 */
   const difficulty = useMemo(() => analyzeDifficulty(article), [article])
-  const paragraphBars = useMemo(
-    () => normalizeParagraphScores(difficulty.paragraphs),
-    [difficulty],
-  )
+
+  /**
+   * 段落难度刻度带：设计稿要求「纯刻线、不填充」。按字符把全文切成 12 份，
+   * 每份算一个难度，映射成 5–22px 的刻线高度；最难那根加粗并标序号。
+   */
+  const gauge = useMemo(() => buildGauge(article, 12), [article])
+  const hardestIndex = useMemo(() => {
+    if (gauge.length === 0) return -1
+    let idx = 0
+    gauge.forEach((tick, i) => {
+      if (tick.score > gauge[idx].score) idx = i
+    })
+    return idx
+  }, [gauge])
+
   const hardSentenceTitles = difficulty.hardSentences
     .slice(0, 3)
     .map((s, i) => `${i + 1}. ${s.reasons.join('、')}：${s.text.slice(0, 48)}…`)
@@ -137,56 +144,67 @@ export function Reader({
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read">
       <div className="read__inner">
+        <p className="read__kicker">
+          {article.source}
+          {article.author ? ` · ${article.author}` : ''}
+        </p>
+
         <h1 className="read__title">{article.title}</h1>
 
-        <div className="read__sub">
-          <span>{article.source}</span>
-          {article.author && <span>· {article.author}</span>}
-          <span>· 约 {article.readingMinutes} 分钟</span>
-
-          {/* 难度等级：赛题基础功能「文章难度标注」 */}
-          <span
-            className="tag tag--level"
-            data-level={difficulty.level}
-            title={difficulty.summary}
-          >
-            难度 {difficulty.level} · {difficulty.labelZh}
+        {/* 作者行：设计稿要求 9px + 0.14em 字距，大写观感 */}
+        <p className="read__byline">
+          <span>{article.readingMinutes} min</span>
+          <span className="read__dot">—</span>
+          <span className="read__level" data-level={difficulty.level} title={difficulty.summary}>
+            CEFR {difficulty.level}
           </span>
-
-          {difficulty.hardSentences.length > 0 && (
-            <span className="tag" title={hardSentenceTitles}>
-              长难句 {difficulty.hardSentences.length} 句
-            </span>
-          )}
-
-          <span className="tag" title="来源授权说明">
+          <span className="read__dot">—</span>
+          <span title={hardSentenceTitles}>{difficulty.hardSentences.length} 处长难句</span>
+          <span className="read__dot">—</span>
+          <span className="read__license" title="来源授权说明">
             {article.license}
           </span>
-        </div>
+        </p>
 
-        {/* 各段难度分布：一眼看出哪段最吃力，可以先跳过 */}
-        {paragraphBars.length > 1 && (
-          <div className="diffbar" aria-label="各段难度分布">
-            {paragraphBars.map((p) => {
-              const label = describeParagraph(p.score)
-              return (
-                <i
-                  key={p.paragraphId}
-                  className="diffbar__cell"
-                  data-level={p.score >= 75 ? 'hard' : p.score >= 40 ? 'mid' : 'easy'}
-                  title={`第 ${p.index + 1} 段 · ${label}`}
-                />
-              )
-            })}
+        {/* 段落难度刻度带（记忆点）：12 根刻线，纯线不填充 */}
+        {gauge.length > 1 && (
+          <div
+            className="gauge"
+            role="img"
+            aria-label={`段落难度刻度带，共 ${gauge.length} 段，最难在第 ${hardestIndex + 1} 段`}
+          >
+            {hardestIndex >= 0 && (
+              <span
+                className="gauge__max"
+                style={{ left: `${((hardestIndex + 0.5) / gauge.length) * 100}%` }}
+              >
+                {String(hardestIndex + 1).padStart(2, '0')}
+              </span>
+            )}
+            {gauge.map((tick, i) => (
+              <i
+                key={i}
+                className={`gauge__tick${i === hardestIndex ? ' gauge__tick--hard' : ''}`}
+                style={{
+                  height: `${5 + Math.round(tick.normalized * 17)}px`,
+                  // 不等距：按该段词数分配宽度，避免变成规整栅格
+                  flexGrow: Math.max(1, Math.round(tick.words / 8)),
+                }}
+                title={`第 ${i + 1} 段 · ${tick.level} · ${tick.words} 词`}
+              />
+            ))}
           </div>
         )}
-
-        <div className="read__rule" />
+        <div className="gauge__foot">
+          <span className="gauge__scale">A2</span>
+          <span>段落难度 · {gauge.length} 段</span>
+          <span className="gauge__scale">C2</span>
+        </div>
 
         {groups.map((group) => (
           <section key={group.page} className="read__page" aria-label={group.page ? `PDF 第 ${group.page} 页` : undefined}>
           {group.page > 0 && <h2 className="read__page-label">PDF 第 {group.page} 页</h2>}
-          {group.paragraphs.map((paragraph) => {
+          {group.paragraphs.map((paragraph, paraIndex) => {
           if (paragraph.pdfFigure) {
             const figure = article.pdf?.figures?.find((item) => item.index === paragraph.pdfFigure)
             return figure ? <PdfFigure key={paragraph.id} figure={figure} /> : null
@@ -214,6 +232,11 @@ export function Reader({
                   {isRead ? '✓' : ''}
                 </button>
               )}
+
+              {/* 页边注：左沟的 ¶ 序号（设计稿「书排法」的一部分） */}
+              <span className="para__note" aria-hidden="true">
+                ¶ {String(paraIndex + 1).padStart(2, '0')}
+              </span>
 
               {sentences.map((sentence) => (
                 <span

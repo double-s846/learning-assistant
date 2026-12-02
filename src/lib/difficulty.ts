@@ -233,3 +233,49 @@ export function describeParagraph(normalized: number): string {
 export function metricsForText(text: string): DifficultyMetrics {
   return metricsOf(text)
 }
+
+/* ------------------------------------------------------------ 刻度带 */
+
+export interface GaugeTick {
+  /** 0–1，用于映射刻线高度（5–22px） */
+  normalized: number
+  score: number
+  level: CefrLevel
+  words: number
+}
+
+/**
+ * 段落难度刻度带的数据。
+ *
+ * 设计稿要求「12 根刻线、纯线不填充」，而文章通常只有 4–6 段。
+ * 所以按**字符数**把全文切成等长的 N 份（默认 12），每份单独算难度：
+ * 刻线数量与段落数解耦，短文章也不会出现只剩两三根线。
+ *
+ * 归一化只做一次：最易 = 0，最难 = 1，中间线性映射。
+ */
+export function buildGauge(article: Article, tickCount = 12): GaugeTick[] {
+  const text = article.paragraphs
+    .filter((p) => !p.pdfFigure && (p.text ?? '').trim().length > 0)
+    .map((p) => p.text.trim())
+    .join('\n')
+  if (!text) return []
+
+  const size = Math.max(1, Math.ceil(text.length / tickCount))
+  const chunks: string[] = []
+  for (let i = 0; i < tickCount; i += 1) {
+    const piece = text.slice(i * size, (i + 1) * size).trim()
+    if (piece.length > 0) chunks.push(piece)
+  }
+
+  const raw = chunks.map((piece) => {
+    const m = metricsOf(piece)
+    const score = scoreMetrics(m)
+    return { score, level: scoreToLevel(score), words: m.words }
+  })
+
+  const min = Math.min(...raw.map((r) => r.score))
+  const max = Math.max(...raw.map((r) => r.score))
+  const span = Math.max(1, max - min)
+
+  return raw.map((r) => ({ ...r, normalized: (r.score - min) / span }))
+}

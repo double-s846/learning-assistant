@@ -20,6 +20,7 @@ import { ClauseMarks } from '@/features/parse/ClauseMarks'
 import { ParsePanel } from '@/features/parse/ParsePanel'
 import { ReviewPanel } from '@/features/review/ReviewPanel'
 import { CheckinCalendar } from '@/features/checkin/CheckinCalendar'
+import { Cover } from '@/features/cover/Cover'
 import { TtsBar } from '@/features/tts/TtsBar'
 import { useTTS } from '@/features/tts/useTTS'
 import { SAMPLE_ARTICLES } from '@/data/sample-articles'
@@ -31,6 +32,9 @@ import { toKey } from '@/lib/checkin'
 import { buildReviewQueue } from '@/lib/srs'
 
 import '@/styles/app.css'
+/* 冷色雕版主题：先换色（变量覆盖），再换形状与排印。顺序不能反。 */
+import '@/styles/theme-cool-paper.css'
+import '@/styles/cool-paper-ui.css'
 
 export default function App() {
   const articles = useArticles()
@@ -45,6 +49,9 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [selection, setSelection] = useState<WordSelection | null>(null)
   const [parseTarget, setParseTarget] = useState<{ sentenceId: string; text: string } | null>(null)
+  /** 首页（封面）与阅读页：封面是默认首屏，符合设计稿 */
+  const [view, setView] = useState<'cover' | 'reader'>('cover')
+  const [checkinDays, setCheckinDays] = useState<string[]>(() => checkinStore.all())
   /** 朗读自检报告（点顶栏 ? 生成），显示在顶栏下方，方便直接截图反馈 */
   const [ttsDiag, setTtsDiag] = useState<string | null>(null)
 
@@ -100,9 +107,14 @@ export default function App() {
    * 一天只写一次（checkinStore.mark 是幂等的），重复触发不会产生多余数据。
    */
   useEffect(() => {
-    if (!article) return
+    // 只有真的进了阅读页才记打卡：停在封面不算「读了文章」
+    if (!article || view !== 'reader') return
+    // 写入后由下面的订阅回调更新封面数据，避免在 effect 里同步 setState
     checkinStore.mark(toKey(new Date()))
-  }, [article])
+  }, [article, view])
+
+  /* 打卡数据变化时同步到封面（别的地方也可能写入，比如导入后自动打卡） */
+  useEffect(() => checkinStore.subscribe(() => setCheckinDays(checkinStore.all())), [])
 
   function toggleParagraph(paragraphId: string) {
     if (!article) return
@@ -174,7 +186,22 @@ export default function App() {
   }, [vocab, settings.mode, parseTarget, tts.activeSentenceId])
 
   return (
-    <div className="app">
+    <>
+    {view === 'cover' && (
+      <Cover
+        articles={articles}
+        checkinDays={checkinDays}
+        onStart={(id) => {
+          if (id) selectArticle(id)
+          setView('reader')
+        }}
+        onOpenVocab={() => setVocabOpen(true)}
+        onOpenReview={() => setReviewOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+    )}
+
+    <div className="app" hidden={view === 'cover'}>
       <Sidebar
         articles={articles}
         progressList={progressList}
@@ -301,6 +328,7 @@ export default function App() {
           </div>
         )}
       </main>
+    </div>
 
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} onSubmit={handleImport} />
 
@@ -343,6 +371,6 @@ export default function App() {
           onClose={() => setSelection(null)}
         />
       )}
-    </div>
+    </>
   )
 }

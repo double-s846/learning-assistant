@@ -1,0 +1,176 @@
+/* ============================================================================
+   冷色雕版主题 · 覆盖层
+   ----------------------------------------------------------------------------
+   用法（二选一）：
+   A. 在 src/App.tsx 里，紧跟在 `import '@/styles/app.css'` 之后加一行
+        import '@/styles/theme-cool-paper.css'
+      （必须排在 app.css 之后，变量才会覆盖成功）
+   B. 把下面的变量块整段粘到 src/styles/global.css 的 :root 区域末尾。
+
+   本文件只改「色 + 形状 + 尺度」，不动布局结构；结构改动见
+   docs/design/cool-paper/DESIGN-SPEC.md 第 8 节。
+   ========================================================================== */
+
+/* ---------------- 尺度：方角、无阴影、更窄正文、更宽侧栏 ---------------- */
+:root {
+  --radius-s: 1px;
+  --radius-m: 2px;
+  --radius-l: 3px;
+  --sidebar-w: 280px;
+  --content-max: 640px;
+  --shadow: none;
+
+  /* 新增：只在本主题使用的两条 */
+  --rule-dashed: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  --grain-opacity: 0.5;
+}
+
+/* ---------------- 主题：浅色（冷白青纸） ---------------- */
+:root,
+[data-theme='light'] {
+  --bg: #e9f1f1;
+  --bg-elevated: #f3f9f7;
+  --bg-sunken: #dde9e7;
+  --border: #c9dad8;
+  --border-strong: #a9c3c2;
+  --ink: #16323c;
+  --ink-soft: #47666e;
+  --ink-faint: #7b9196;
+  --accent: #2b6d86;
+  --accent-soft: #d3e3e2;
+  --accent-ink: #f3f9f7;
+  --mark: #cfe3e1;
+  --mark-strong: #2b6d86;
+  --danger: #8b3a33;
+  --shadow: none;
+}
+
+/* ---------------- 主题：护眼（压灰的暖纸，保留原有语义） ---------------- */
+[data-theme='sepia'] {
+  --bg: #efece4;
+  --bg-elevated: #f7f4ec;
+  --bg-sunken: #e4dfd3;
+  --border: #d3ccbd;
+  --border-strong: #bcb3a0;
+  --ink: #24302f;
+  --ink-soft: #55625e;
+  --ink-faint: #857f74;
+  --accent: #2b6d86;
+  --accent-soft: #dee7e4;
+  --accent-ink: #f7f4ec;
+  --mark: #d8e2de;
+  --mark-strong: #2b6d86;
+  --danger: #8b3a33;
+  --shadow: none;
+}
+
+/* ---------------- 主题：夜读（深青墨） ---------------- */
+[data-theme='dark'] {
+  --bg: #0e1a20;
+  --bg-elevated: #13242b;
+  --bg-sunken: #0b1419;
+  --border: #26383d;
+  --border-strong: #354b50;
+  --ink: #dde8e6;
+  --ink-soft: #8fa5a5;
+  --ink-faint: #657b7e;
+  --accent: #69b0c2;
+  --accent-soft: #1b3a42;
+  --accent-ink: #0e1a20;
+  --mark: #2a4a4e;
+  --mark-strong: #69b0c2;
+  --danger: #c97f72;
+  --shadow: none;
+}
+
+/* ---------------- 覆盖原有硬编码的胶囊 / 圆角 / 阴影 ---------------- */
+
+/* 文章进度线：3px 圆角胶囊 → 1px 发丝线 */
+.art-item__bar {
+  height: 1px;
+  margin-top: 8px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--border-strong) 55%, transparent);
+}
+.art-item__bar i {
+  opacity: 1;
+  background: var(--accent);
+}
+
+/* 模式切换：胶囊 → 纯文字（结构见 spec 5.2；这里先把容器拉平） */
+.seg {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  gap: 14px;
+}
+.seg button {
+  padding: 5px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 朗读控制条 */
+.tts {
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 0;
+}
+
+/* 复习进度条 */
+.review-stat__progress {
+  height: 1px;
+  border-radius: 0;
+  background: var(--border);
+}
+
+/* 标签：胶囊底色 → 方角描边小字 */
+.tag {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+}
+
+/* 滚动条与输入框也归零，避免整体风格被一两处圆角破坏 */
+*::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+input,
+textarea,
+select {
+  border-radius: 0;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+/* ---------------- 正文标注：细线，不用荧光 ---------------- */
+.word-underline,
+.reader__word {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: none;
+}
+
+/* ---------------- 右侧页边雕版水印（可选） ----------------
+   把这段挂到主阅读区容器的 ::before 上，svg 放 public/ 下。
+   浅色 5%、夜读 7%，只占右侧 40%，不得进入正文列。
+.main { position: relative; }
+.main::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 40%;
+  background: url('/plates/coastline.svg') right top / contain no-repeat;
+  opacity: 0.05;
+  pointer-events: none;
+}
+[data-theme='dark'] .main::before { opacity: 0.07; } */
