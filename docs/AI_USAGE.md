@@ -60,7 +60,25 @@
 | 11-20 | 本地开发（成员待填） | OpenAI Codex | “支持导入 PDF 论文，提取后进入已有阅读和查词流程” | `features/library/ImportDialog.tsx`、`pdf.ts`、`pdf-text.ts`、`App.tsx`、导入样式、依赖与相关测试/文档 | 尚待负责人复核；本次实现、排版整理与自动检查由 Codex 完成，未将其记为人工修改。PDF 本身在浏览器本地处理，不发送给 AI 或第三方服务。 |
 | 11-20 | 本地开发（成员待填） | OpenAI Codex | “尽量保留 PDF 中的图片” | `features/reader/PdfPageFigure.tsx`、`Reader.tsx`、`library/pdf-pages.ts`、`pdf.ts`、`ImportDialog.tsx`、`lib/storage.ts`、`lib/article.ts`、`types.ts`、备份设置与测试 | 尚待负责人复核；采用原页渲染兼容照片和矢量图表，PDF 存于本机 IndexedDB，随 JSON 备份导出/恢复。自动测试由 Codex 执行，不冒称人工复核。 |
 | 11-21 | 本地开发（成员待填） | OpenAI Codex | “正文继续使用阅读器文字显示，图片单独提取” | `library/pdf-figures.ts`、`pdf-pages.ts`、`pdf-text.ts`、`pdf.ts`、`reader/PdfPageFigure.tsx`、`Reader.tsx`、`lib/article.ts`、`types.ts`、图片区域测试与文档 | 尚待负责人复核；基于 PDF 绘图操作定位照片/矢量图表，尊重 Form 剪裁边界；以图片标记插入正文，仅渲染图像区域。保留本地文件和备份流程，旧版图文文章自动识别区域。实现与自动测试由 Codex 完成。 |
-| 12-02 | 本地开发（成员待填） | OpenAI Codex | “用句子语境解释单词，并接入千问兼容接口” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词/复习卡显示、`.env.example`、`vite-env.d.ts`、接口测试及相关文档 | 尚待负责人复核；优先返回目标词在当前句中的语境义和简短用法解释；超时、HTTP 错误或未配置 Key 时回退原词典链，并标注来源。仅发送用户点击的词和当前句；真实 Key 不写入仓库。代码与自动测试由 Codex 完成。 |
+| 12-02 | 本地开发（成员待填） | OpenAI Codex | “用句子语境解释单词，并接入千问兼容接口” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词/复习卡显示、`.env.example`、`vite-env.d.ts`、接口测试及相关文档 | 尚待负责人复核；优先返回目标词在当前句中的语境义和简短用法解释；超时、HTTP 错误或未配置 Key 时回退原词典链，并标注来源。仅发送用户点击的词和当前句。代码与自动测试由 Codex 完成。**复核时发现的问题见下方「安全处理记录」。** |
+| 12-02 | double-s846（复核） | DeepSeek Harness | “把硬编码的演示 key 改成只从环境变量读取，并补降级测试” | `src/lib/qwen-context.ts`、`tests/dict-lookup.test.mjs` | 人工发现 `qwen-context.ts` 里写入了真实 API Key（与本文档原先"真实 Key 不写入仓库"的说法矛盾）。改为只读 `VITE_QWEN_API_KEY`，未配置即视为功能未启用；测试改为断言"无 key 时零请求 + 回退离线词表"，并补充"有 key 时能取到语境义""接口异常返回 null"四条用例 |
+
+### 安全处理记录（2026-12-02）
+
+**发生了什么**：语境释义功能的初版把一把真实的千问 API Key 硬编码在
+`src/lib/qwen-context.ts` 里。由于本仓库是**公开仓库**，且 `VITE_` 前缀的变量会被打进前端
+bundle，这把 key 实际处于公开状态。
+
+**处理**：
+
+1. 在千问控制台**撤销该 key**（密钥一旦进入公开 Git 历史就无法收回，只能作废）；
+2. 源码改为只从 `.env.local` 的 `VITE_QWEN_API_KEY` 读取，**不内置任何密钥**；
+3. 未配置 key 时功能自动降级，所有基础功能不受影响（评委不需要任何 key）；
+4. 补测"无 key 时零网络请求"，把这个约定钉死在测试里。
+
+**教训（写下来防止再犯）**：`VITE_` 开头的环境变量等于公开代码，
+凡是真正的密钥都不能放前端——需要密钥的能力要么做成可选增强（本项目做法），
+要么放到服务端代理（超出赛题范围，已在 `docs/ARCHITECTURE.md` 的「已知限制」中说明）。
 
 ### 关于上表的两点说明
 
