@@ -133,48 +133,36 @@ export function Reader({
     .map((s, i) => `${i + 1}. ${s.reasons.join('、')}：${s.text.slice(0, 48)}…`)
     .join('\n')
 
-  /**
-   * 封面变体：用文章 id 的字符和取模，同一篇文章每次进来花色不变。
-   * 三种配色（墨绿 / 酒红 / 赭黄）纯用 CSS 渐变画出来，不依赖任何图片素材，
-   * 因此没有版权问题，也不用下载。
-   */
-  const coverVariant = useMemo(() => {
-    const sum = [...article.id].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
-    return ['a', 'b', 'c'][sum % 3]
-  }, [article.id])
-
   return (
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read">
       <div className="read__inner">
-        {/* 封面块：杂志开篇的视觉锚点（纯 CSS 生成，无外部图片） */}
-        <div className="read__cover" data-variant={coverVariant} aria-hidden="true">
-          <span className="read__cover-mark">{difficulty.level}</span>
-        </div>
-
-        <p className="read__kicker">{article.source}</p>
         <h1 className="read__title">{article.title}</h1>
 
-        {/* 署名行：不用彩色胶囊堆砌，改成一行朴素小字 + 难度色点 */}
-        <p className="read__byline">
-          {article.author && <span>{article.author}</span>}
-          {article.author && <span className="read__dot">·</span>}
-          <span>约 {article.readingMinutes} 分钟</span>
-          <span className="read__dot">·</span>
-          <span className="read__level" data-level={difficulty.level} title={difficulty.summary}>
-            <i aria-hidden="true" />
-            {difficulty.level} {difficulty.labelZh}
+        <div className="read__sub">
+          <span>{article.source}</span>
+          {article.author && <span>· {article.author}</span>}
+          <span>· 约 {article.readingMinutes} 分钟</span>
+
+          {/* 难度等级：赛题基础功能「文章难度标注」 */}
+          <span
+            className="tag tag--level"
+            data-level={difficulty.level}
+            title={difficulty.summary}
+          >
+            难度 {difficulty.level} · {difficulty.labelZh}
           </span>
+
           {difficulty.hardSentences.length > 0 && (
-            <>
-              <span className="read__dot">·</span>
-              <span title={hardSentenceTitles}>长难句 {difficulty.hardSentences.length} 句</span>
-            </>
+            <span className="tag" title={hardSentenceTitles}>
+              长难句 {difficulty.hardSentences.length} 句
+            </span>
           )}
-          <span className="read__license" title="来源授权说明">
+
+          <span className="tag" title="来源授权说明">
             {article.license}
           </span>
-        </p>
+        </div>
 
         {/* 各段难度分布：一眼看出哪段最吃力，可以先跳过 */}
         {paragraphBars.length > 1 && (
