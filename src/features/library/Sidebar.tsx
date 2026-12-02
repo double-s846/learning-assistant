@@ -36,8 +36,11 @@ export function Sidebar({
   return (
     <aside className="side">
       <div className="side__brand">
-        <h1>外刊学习助手</h1>
-        <p>码力同行 · 开源实践挑战 · 赛道一赛题1</p>
+        {/* 品牌块：罗盘星 + 英文刊名 + 意大利体副题，与封面保持同一套语言 */}
+        <span className="side__compass" aria-hidden="true" />
+        <h1>THE MARGIN READER</h1>
+        <p>Read widely. Read closely.</p>
+        <span className="side__brand-cn">外刊学习助手</span>
       </div>
 
       <div className="side__actions">
@@ -78,9 +81,7 @@ export function Sidebar({
                 {article.title}
               </span>
               <span className="art-item__meta">
-                <span>{article.source}</span>
-                <span>·</span>
-                <span>{article.readingMinutes} 分钟</span>
+                <span>{article.readingMinutes} MIN</span>
                 <span>·</span>
                 <span>{percent}%</span>
               </span>

@@ -43,27 +43,59 @@
 }
 
 .side__brand {
-  padding: 26px 32px 16px;
-  text-align: left;
+  padding: 24px 28px 16px;
+  text-align: center;
   border-bottom: 1px solid var(--border);
+}
+
+/* 罗盘星：两个交叉菱形 */
+.side__compass {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto 12px;
+}
+
+.side__compass::before,
+.side__compass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg) scale(0.66);
+}
+
+.side__compass::after {
+  transform: rotate(0deg) scale(0.66);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .side__brand h1 {
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink);
+  line-height: 1.2;
 }
 
 .side__brand p {
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 11px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: var(--ink-soft);
+}
+
+.side__brand-cn {
+  display: block;
+  margin-top: 10px;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--ink-faint);
 }
 
 .side__actions {
@@ -185,9 +217,11 @@
 }
 
 .side .btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  /* 侧栏不做实心大按钮：描边 + 青色文字，与整体「纸与线」一致 */
+  background: transparent;
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .side .tag {
@@ -235,13 +269,13 @@
   margin: 0 0 18px;
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 64px;
-  line-height: 1;
+  font-size: clamp(40px, 4.4vw, 62px);
+  line-height: 1.02;
   letter-spacing: -0.01em;
   color: var(--ink);
-  /* 设计稿要求只占两行，超长标题截断 */
+  /* 最多三行，避免长标题被截成省略号 */
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -301,12 +335,23 @@
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* 每段占一个弹性格，刻线钉在格子左端 —— 间距因此随段落长度变化，不是等距栅格 */
+.gauge__spot {
+  display: flex;
+  align-items: flex-end;
+  flex-basis: 0;
+  min-width: 0;
+}
+
 .gauge__tick {
+  display: block;
+  flex: 0 0 1px;
   width: 1px;
   background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .gauge__tick--hard {
+  flex-basis: 2px;
   width: 2px;
   background: var(--accent);
 }
@@ -1054,6 +1099,132 @@
   .cover__dots {
     justify-content: start;
   }
+}
+
+/* ------------------------------------------------------------ 从句标注降噪 */
+/* 真正的着色来自 CSS Custom Highlight API（clause-marks.css 里硬编码了紫/青两色），
+   所以 .clause 的覆盖不起作用，必须直接改伪元素。
+   设计稿只有一支青：从句与修饰语改用「实线 / 点线」区分，不再用两种色相。 */
+::highlight(parse-clause) {
+  background-color: transparent;
+  text-decoration: underline solid color-mix(in srgb, var(--accent) 55%, transparent);
+  text-underline-offset: 3px;
+}
+
+::highlight(parse-modifier) {
+  background-color: transparent;
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.clause[data-kind] {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.sent:hover .clause[data-kind],
+.sent--focus .clause[data-kind] {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.clause:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* ------------------------------------------------------------ 右侧页边雕版水印 */
+/* 正文里那点留白靠它撑住，浅色 5% / 夜读 7%；只占右侧，不进入正文列 */
+.read {
+  position: relative;
+}
+
+.read__plate {
+  position: absolute;
+  top: 74px;
+  right: -64px;
+  width: 360px;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--ink);
+}
+
+[data-theme='dark'] .read__plate {
+  opacity: 0.13;
+}
+
+.read__inner {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1280px) {
+  .read__plate {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ 朗读条 */
+.tts {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 4px;
+}
+
+/* 顶栏里所有按钮统一成纯文字（含朗读控制条） */
+.top .btn,
+.top .btn--ghost,
+.top .btn--primary {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+  padding: 6px 2px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.top .btn:hover {
+  color: var(--ink);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.tts__rate {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+.tts__rate input[type='range'] {
+  width: 48px;
+  height: 1px;
+  accent-color: var(--accent);
+}
+
+/* ------------------------------------------------------------ 打卡点阵 */
+.checkin__grid {
+  gap: 3px 4px;
+}
+
+.checkin__cell {
+  height: 9px;
+  aspect-ratio: auto;
+  border-radius: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+.checkin__week {
+  font-size: 7px;
+  letter-spacing: 0.04em;
+}
+
+.checkin__head {
+  margin-bottom: 8px;
 }
 
 /* ------------------------------------------------------------ 滚动条 */

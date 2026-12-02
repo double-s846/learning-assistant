@@ -45,6 +45,7 @@ import type {
 import { getSentencesByParagraph } from '@/lib/article'
 import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { tokenizeWords } from '@/lib/tokenize'
+import { PlateMap } from '@/features/cover/PlateMap'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 
 /**
@@ -143,6 +144,10 @@ export function Reader({
   return (
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read">
+      {/* 右侧页边的雕版水印：撑住留白，不进正文列（设计稿 3 / 4 节） */}
+      <div className="read__plate" aria-hidden="true">
+        <PlateMap plate="PLATE II" caption="READING CHART" />
+      </div>
       <div className="read__inner">
         <p className="read__kicker">
           {article.source}
@@ -182,16 +187,17 @@ export function Reader({
               </span>
             )}
             {gauge.map((tick, i) => (
-              <i
+              <span
                 key={i}
-                className={`gauge__tick${i === hardestIndex ? ' gauge__tick--hard' : ''}`}
-                style={{
-                  height: `${5 + Math.round(tick.normalized * 17)}px`,
-                  // 不等距：按该段词数分配宽度，避免变成规整栅格
-                  flexGrow: Math.max(1, Math.round(tick.words / 8)),
-                }}
+                className="gauge__spot"
+                style={{ flexGrow: Math.max(1, Math.round(tick.words / 6)) }}
                 title={`第 ${i + 1} 段 · ${tick.level} · ${tick.words} 词`}
-              />
+              >
+                <i
+                  className={`gauge__tick${i === hardestIndex ? ' gauge__tick--hard' : ''}`}
+                  style={{ height: `${5 + Math.round(tick.normalized * 17)}px` }}
+                />
+              </span>
             ))}
           </div>
         )}

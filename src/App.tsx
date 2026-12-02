@@ -49,8 +49,10 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [selection, setSelection] = useState<WordSelection | null>(null)
   const [parseTarget, setParseTarget] = useState<{ sentenceId: string; text: string } | null>(null)
-  /** 首页（封面）与阅读页：封面是默认首屏，符合设计稿 */
-  const [view, setView] = useState<'cover' | 'reader'>('cover')
+  /** 首页（封面）与阅读页：封面是默认首屏，符合设计稿；`#/reader` 可直接进阅读页 */
+  const [view, setView] = useState<'cover' | 'reader'>(() =>
+    window.location.hash.startsWith('#/reader') ? 'reader' : 'cover',
+  )
   const [checkinDays, setCheckinDays] = useState<string[]>(() => checkinStore.all())
   /** 朗读自检报告（点顶栏 ? 生成），显示在顶栏下方，方便直接截图反馈 */
   const [ttsDiag, setTtsDiag] = useState<string | null>(null)
