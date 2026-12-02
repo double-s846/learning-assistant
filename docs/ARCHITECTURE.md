@@ -73,22 +73,24 @@ Reader 渲染
 
 ---
 
-## 4. 查词：三级降级
+## 4. 查词：离线优先、语境解释与降级
 
 ```
-lookup(word)
-  ├─ ① glossary[word] ?? glossary[guessLemma(word)]   命中 → 立即返回（source: 'local'）
-  ├─ ② GET dictionaryapi.dev/api/v2/entries/en/{lemma}  3.5s 超时，AbortController
-  ├─ ③ 有道 / 百度（.env 有 key 才尝试）                默认返回 null（见"已知限制"）
-  └─ ④ 全空 → glossZh='' source='manual'，UI 引导手填
+lookup(word, { context: sentence })
+  ├─ 配置 VITE_QWEN_API_KEY → 千问结合单词 + 当前句解释（source: 'qwen-context'）
+  ├─ 千问未配置/失败 → 内置词表（离线、即时）
+  ├─ 离线词表未命中 → dictionaryapi.dev 英文释义 + MyMemory 中文翻译
+  └─ 都不可用 → glossZh='' source='manual'，UI 引导手填
 ```
 
-- 结果在内存 `Map` 里缓存，同词不重复请求；
-- ② 是**免费、无需 key、开放 CORS** 的公共接口，因此评委环境即使没有我们任何配置也能用；
+- 结果在内存 `Map` 里缓存，语境解释按“词 + 原句”区分；
+- 千问未配置时，离线词库和 **免费、无需 key、开放 CORS** 的公共词典保证降级链仍可用；
 - `source` 字段被强制展示在 UI 上，属于"外部依赖透明化"的一部分。
+- 千问会收到选中单词、词元和当前句，由模型返回语境义与句中用法说明；点击生词时只发送当前句，不发送整篇文章。
+- `VITE_QWEN_API_KEY` 会被前端打包。不要把密钥用于公开部署；公开版需要服务端代理保存密钥。
 
 `guessLemma()` 是**极简规则还原**（ies→y、ed/ing 去尾、s 去尾），不是完整 NLP。
-它的作用是让 `deteriorating` 能落到 `deteriorate` 命中词表；命中不了就原样交给 ②，不会假装成功。
+它的作用是让 `deteriorating` 能落到 `deteriorate` 命中词表；未命中时继续请求免费英文词典，不会假装成功。
 
 ---
 

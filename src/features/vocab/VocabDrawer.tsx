@@ -255,6 +255,7 @@ export function VocabDrawer({ open, entries, onClose, onOpenArticle }: Props) {
                 </div>
 
                 <p className="card__gloss">{entry.glossZh}</p>
+                {entry.glossContextZh && <p className="card__context-note">句中用法：{entry.glossContextZh}</p>}
                 {entry.glossEn && <p className="card__ctx">{entry.glossEn}</p>}
 
                 <p className="card__ctx" title={entry.context.sentence}>

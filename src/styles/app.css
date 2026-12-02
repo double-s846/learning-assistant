@@ -681,6 +681,21 @@
   color: var(--ink-soft);
 }
 
+.pop__context-note,
+.card__context-note {
+  margin: 7px 0 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background: var(--accent-soft);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.pop__context-note strong { margin-right: 6px; color: var(--accent); }
+.card__context-note { font-size: 12px; }
+
 .pop__ctx {
   margin: 10px 0 0;
   padding: 8px 10px;
@@ -707,6 +722,12 @@
   margin-top: 8px;
   font-size: 11px;
   color: var(--ink-faint);
+}
+
+.pop__privacy-note {
+  margin: 6px 0 0;
+  color: var(--ink-faint);
+  font-size: 11px;
 }
 
 /* ------------------------------------------------------------ 抽屉 / 弹窗 */
@@ -1213,6 +1234,13 @@
   color: var(--accent);
   font-size: 18px;
   font-weight: 600;
+}
+
+.review-card__context-note {
+  max-width: 560px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .review-card__english {

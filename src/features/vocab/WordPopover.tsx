@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { DictResult, VocabEntry, WordHit } from '@/types'
-import { DICT_SOURCE_LABEL, lookup } from '@/lib/dict'
+import { DICT_SOURCE_LABEL, isQwenContextEnabled, lookup } from '@/lib/dict'
 import { createId, ID_PREFIX } from '@/lib/id'
 import { vocabStore } from '@/lib/storage'
 
@@ -44,7 +44,7 @@ export function WordPopover({ selection, onClose }: Props) {
   useEffect(() => {
     let cancelled = false
 
-    lookup(selection.word).then((r) => {
+    lookup(selection.word, { context: selection.sentence }).then((r) => {
       if (cancelled) return
       setResult(r)
       setLoading(false)
@@ -53,7 +53,7 @@ export function WordPopover({ selection, onClose }: Props) {
     return () => {
       cancelled = true
     }
-  }, [selection.word, lookupAttempt])
+  }, [selection.word, selection.sentence, lookupAttempt])
 
   // 点外面 / Esc 关闭
   useEffect(() => {
@@ -85,6 +85,7 @@ export function WordPopover({ selection, onClose }: Props) {
       phonetic: result.phonetic,
       pos: result.pos,
       glossZh: gloss,
+      glossContextZh: result.glossContextZh,
       glossEn: result.glossEn,
       glossSource: result.glossZh ? result.source : 'manual',
       context: {
@@ -134,6 +135,9 @@ export function WordPopover({ selection, onClose }: Props) {
       </div>
 
       {loading && <p className="pop__gloss hint">查词中…</p>}
+      {loading && isQwenContextEnabled() && (
+        <p className="pop__privacy-note">语境解释会将所选单词和当前句发送到千问。</p>
+      )}
 
       {!loading && result && (
         <>
@@ -148,6 +152,9 @@ export function WordPopover({ selection, onClose }: Props) {
           )}
 
           {result.glossEn && <p className="pop__en">{result.glossEn}</p>}
+          {result.glossContextZh && (
+            <p className="pop__context-note"><strong>句中用法</strong>{result.glossContextZh}</p>
+          )}
 
           {needsManual && (
             <div className="field" style={{ marginTop: 10 }}>
@@ -185,7 +192,10 @@ export function WordPopover({ selection, onClose }: Props) {
       </div>
 
       {result && (
-        <div className="pop__src">释义来源：{DICT_SOURCE_LABEL[result.source]}</div>
+        <div className="pop__src">
+          释义来源：{DICT_SOURCE_LABEL[result.source]}
+          {result.source === 'qwen-context' && ' · 已发送当前句和所选词'}
+        </div>
       )}
     </div>
   )

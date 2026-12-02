@@ -50,13 +50,19 @@ npm ls --all --json | node -e "..."  # 读取各包 license 字段
 
 | 服务 | 提供方 | 用途 | 费用 / Key | 条款 |
 |---|---|---|---|---|
-| [Free Dictionary API](https://dictionaryapi.dev) | dictionaryapi.dev（社区维护） | 查词降级链**第二级**，提供英文释义与音标 | 免费、无需注册、无需 key | 服务方公开的免费接口，数据源自 Wiktionary（CC BY-SA） |
+| [Free Dictionary API](https://dictionaryapi.dev) | dictionaryapi.dev（社区维护） | 千问/离线词表未命中时提供英文释义与音标 | 免费、无需注册、无需 key | 服务方公开的免费接口，数据源自 Wiktionary（CC BY-SA） |
+| Qianwen MaaS 兼容接口 | 千问 MaaS | 在原句语境中解释用户选中的单词 | 需用户自行配置 API Key；按服务方价格与条款 | 只发送选中单词、词元和包含它的当前句，不发送整篇文章；API Key 存在前端构建中的限制见下文 |
+| MyMemory Translation API | MyMemory | 在线词典未提供中文时的翻译降级 | 免费服务，受服务方额度和条款限制 | 发送单词或英文词典释义，不发送原文句子 |
 | Web Speech API（`SpeechSynthesis`） | 浏览器内置 | TTS 朗读（模块 E） | 免费、本地合成、不联网 | 浏览器标准能力，无需授权 |
 | localStorage / File API | 浏览器内置 | 数据持久化与备份导出 | 免费 | 浏览器标准能力 |
 
-> **离线可用性**：即使上述两个外部服务都不可用（断网、接口下线），
+> **离线可用性**：即使上述外部服务都不可用（断网、接口下线），
 > 应用的「阅读 / 查词（内置词表）/ 生词本 / 复习 / 进度」仍全部可用。
-> 这是我们在 `src/lib/dict.ts` 里做三级降级的直接目的。
+> 这是我们在 `src/lib/dict.ts` 里实现多级降级的直接目的。
+
+**API Key 配置**：将 `.env.example` 复制为 `.env.local`，填写 `VITE_QWEN_API_KEY`。
+注意 `VITE_` 变量会随浏览器应用发给用户，也能在浏览器开发者工具中看到；只用于本地或受控演示，
+不要把真实 Key 放进公开部署。公开服务应把请求转到服务端代理，并在那里保存 Key。
 
 ## 4. 内容与数据资源
 

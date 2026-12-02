@@ -104,6 +104,7 @@ export function ReviewPanel({ entries, settings, onClose }: Props) {
                     <span className="review-card__back">
                       <strong>{current.word}</strong>
                       <span className="review-card__gloss">{current.glossZh}</span>
+                      {current.glossContextZh && <span className="review-card__context-note">{current.glossContextZh}</span>}
                       {current.glossEn && <span className="review-card__english">{current.glossEn}</span>}
                       <span className="review-card__context">“{current.context.sentence}”</span>
                     </span>

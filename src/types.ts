@@ -87,9 +87,11 @@ export interface VocabEntry {
   pos?: string
   /** 中文释义（必需——卡片正面） */
   glossZh: string
+  /** 可选：模型结合原句解释的语境用法。 */
+  glossContextZh?: string
   /** 英文释义（可选——加分项） */
   glossEn?: string
-  /** 释义来源，用于透明化展示：离线词表 / 免费词典 / 有道 / 手动填写 */
+  /** 释义来源：离线词表 / 千问语境解释 / 免费词典或机器翻译 / 手动填写 */
   glossSource: DictSource
   /** 出处：这个词是从哪句话里点出来的（复习时能回原文，是本题的差异点） */
   context: VocabContext
@@ -250,8 +252,9 @@ export interface Settings {
 /* ------------------------------------------------------- 查词与依赖来源 */
 
 /**
- * 释义来源。三级降级链条：
- *   local（内置离线词表，永远可用）
+ * 释义来源：
+ *   qwen-context（配置 Key 且有句子语境时优先）
+ *     → local（内置离线词表，永远可用）
  *     → free-api（dictionaryapi.dev，无需 key）
  *     → paid-api（有道/百度，需用户自己填 key）
  *     → manual（都没有时用户手填）
@@ -261,6 +264,7 @@ export type DictSource =
   | 'free-api'
   | 'machine-translation'
   | 'dictionary-translation'
+  | 'qwen-context'
   | 'paid-api'
   | 'manual'
 
@@ -270,6 +274,7 @@ export interface DictResult {
   phonetic?: string
   pos?: string
   glossZh: string
+  glossContextZh?: string
   glossEn?: string
   source: DictSource
 }
