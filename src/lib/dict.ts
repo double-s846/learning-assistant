@@ -156,15 +156,17 @@ export async function lookup(rawWord: string, options: LookupOptions = {}): Prom
   const word = normalizeWord(rawWord)
   const lemma = guessLemma(word)
   const cacheKey = `${word}|${lemma}|${context.trim()}`
+  const tryContextualLookup = Boolean(context.trim() && hasQwenApiKey() && allowNetwork)
 
-  const cached = cache.get(cacheKey) ?? contextualCache.get(cacheKey)
-  if (cached) {
+  const cached = contextualCache.get(cacheKey) ?? cache.get(cacheKey)
+  // A previous local/dictionary fallback must not suppress a later contextual retry.
+  if (cached && (!tryContextualLookup || cached.source === 'qwen-context')) {
     cache.set(cacheKey, cached)
     return cached
   }
 
   const local = fromLocal(word)
-  if (context.trim() && hasQwenApiKey() && allowNetwork) {
+  if (tryContextualLookup) {
     const contextual = await explainWordInContext(word, lemma, context, {
       apiKey: QWEN_API_KEY,
       model: QWEN_MODEL,
@@ -188,8 +190,8 @@ export async function lookup(rawWord: string, options: LookupOptions = {}): Prom
   }
 
   if (local) {
-    // Without a configured contextual model, a local Chinese meaning is immediate and offline-safe.
-    cache.set(cacheKey, local)
+    // Keep an earlier fallback from masking a Qwen retry on the next click.
+    if (!tryContextualLookup) cache.set(cacheKey, local)
     return local
   }
 
