@@ -32,6 +32,7 @@ export const STORAGE_KEYS = {
   progress: `${NS}:progress`,
   settings: `${NS}:settings`,
   parseCache: `${NS}:parse-cache`,
+  dictContextCache: `${NS}:dict-context-cache`,
   seeded: `${NS}:seeded`,
   /** 阅读打卡日期集合，元素是本地时区的 YYYY-MM-DD */
   checkin: `${NS}:checkin`,

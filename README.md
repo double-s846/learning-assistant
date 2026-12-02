@@ -69,7 +69,7 @@ npm run lint       # ESLint 检查
 npm test           # 单元测试（node:test，覆盖切句/切词/词形还原/间隔重复/长句解析）
 ```
 
-**当前测试覆盖**：91 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5），
+**当前测试覆盖**：93 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5 / dict-context-cache 2），
 全部针对"错了也很难在界面上看出来"的纯函数 ——
 切句的缩写与小数边界、字符区间能否精确还原原文、词形还原候选链、SRS 盒子在 0/5 边界的进退、
 日历 key 的本地时区处理、长句解析的从句切分与主干抽取，以及 PDF 双栏顺序、断行修复、
@@ -128,6 +128,8 @@ npm test           # 单元测试（node:test，覆盖切句/切词/词形还原
 ## 按句理解单词
 
 在阅读器中点词后，配置了千问 API Key 时会把**选中单词、词元和当前句子**发送到千问 MaaS 兼容接口，优先显示此处词义和一句用法解释；未配置 Key 或接口失败时，自动回退到离线词表、免费词典及中文翻译。释义来源会标注为“千问结合原句的语境解释”。
+
+成功返回的语境释义会保存在当前浏览器本机缓存中（最多 200 条），同一单词和原句在刷新后再次查找时会复用缓存，不重复请求接口。
 
 作业仓库中的 `src/lib/qwen-context.ts` 已配置共享演示 Key，同学克隆后即可调用。Key 会随前端代码公开；演示结束后请到服务商控制台将其失效。本机也可用 `.env.local` 中的 `VITE_QWEN_API_KEY` 覆盖源码槽位。正式部署应通过服务端代理保护密钥。
 

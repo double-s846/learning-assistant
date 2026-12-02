@@ -22,6 +22,7 @@ import type { DictResult, DictSource } from '@/types'
 import { guessLemma, lemmaCandidates, normalizeWord } from './tokenize'
 import { translateToChinese } from './translate'
 import { explainWordInContext, hasQwenApiKey, QWEN_API_KEY } from './qwen-context'
+import { DictContextCache } from './dict-context-cache'
 
 interface GlossaryEntry {
   pos?: string
@@ -42,8 +43,10 @@ const glossary = coreGlossary as unknown as Glossary & { _meta?: unknown }
 
 const QWEN_MODEL = import.meta.env?.VITE_QWEN_MODEL
 
-/** 内存缓存：同一个词在一篇文章里会被点很多次，避免重复请求 */
+/** 页面内缓存：同一个词在当前文章里重复点击时直接返回结果。 */
 const cache = new Map<string, DictResult>()
+/** 成功的千问语境释义另存到本机，刷新页面后仍可复用。 */
+const contextualCache = new DictContextCache()
 
 const FREE_API = 'https://api.dictionaryapi.dev/api/v2/entries/en'
 
@@ -154,8 +157,11 @@ export async function lookup(rawWord: string, options: LookupOptions = {}): Prom
   const lemma = guessLemma(word)
   const cacheKey = `${word}|${lemma}|${context.trim()}`
 
-  const cached = cache.get(cacheKey)
-  if (cached) return cached
+  const cached = cache.get(cacheKey) ?? contextualCache.get(cacheKey)
+  if (cached) {
+    cache.set(cacheKey, cached)
+    return cached
+  }
 
   const local = fromLocal(word)
   if (context.trim() && hasQwenApiKey() && allowNetwork) {
@@ -176,6 +182,7 @@ export async function lookup(rawWord: string, options: LookupOptions = {}): Prom
         source: 'qwen-context',
       }
       cache.set(cacheKey, result)
+      contextualCache.set(cacheKey, result)
       return result
     }
   }
@@ -240,4 +247,5 @@ export const DICT_SOURCE_LABEL: Record<DictSource, string> = {
 /** 仅供测试 / 调试：清空缓存 */
 export function clearDictCache(): void {
   cache.clear()
+  contextualCache.clear()
 }
