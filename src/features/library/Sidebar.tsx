@@ -62,7 +62,7 @@ export function Sidebar({
           </div>
         )}
 
-        {articles.map((article) => {
+        {articles.map((article, index) => {
           const progress = progressList.find((p) => p.articleId === article.id)
           const percent = progress?.percent ?? 0
 
@@ -74,12 +74,14 @@ export function Sidebar({
               onClick={() => onSelect(article.id)}
             >
               <span className="art-item__title">
-                {progress?.finished && <span title="已读完">✓</span>}
-                {article.title}
+                {/* 章节号：杂志目录的视觉锚点，比勾选图标更耐看 */}
+                <span className="art-item__no">{String(index + 1).padStart(2, '0')}</span>
+                <span>
+                  {progress?.finished && <span title="已读完">✓ </span>}
+                  {article.title}
+                </span>
               </span>
               <span className="art-item__meta">
-                <span>{article.source}</span>
-                <span>·</span>
                 <span>{article.readingMinutes} 分钟</span>
                 <span>·</span>
                 <span>{percent}%</span>

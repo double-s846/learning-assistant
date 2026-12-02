@@ -17,30 +17,33 @@
   --radius-m: 10px;
   --radius-l: 16px;
 
-  --sidebar-w: 264px;
+  --sidebar-w: 276px;
   --content-max: 720px;
 
   --transition: 160ms ease;
 }
 
-/* ---------------- 主题：浅色（纸白） ---------------- */
+/* ---------------- 主题：浅色（纸白 · 杂志风） ---------------- */
 :root,
 [data-theme='light'] {
-  --bg: #f6f3ec;
-  --bg-elevated: #fffdf8;
-  --bg-sunken: #efeade;
-  --border: #e2dbcc;
-  --border-strong: #cfc5b1;
-  --ink: #23282a;
-  --ink-soft: #5b6360;
-  --ink-faint: #8c938f;
-  --accent: #2f5d50;
-  --accent-soft: #dfeae4;
-  --accent-ink: #ffffff;
-  --mark: #f3d9a4;
-  --mark-strong: #e8b95f;
-  --danger: #a8443a;
-  --shadow: 0 1px 2px rgba(35, 40, 42, 0.06), 0 8px 24px rgba(35, 40, 42, 0.06);
+  --bg: #f5efe0;
+  --bg-elevated: #fdfaf1;
+  --bg-sunken: #eae1cc;
+  --border: #dcd0b6;
+  --border-strong: #c6b595;
+  --ink: #23201a;
+  --ink-soft: #5b5245;
+  --ink-faint: #8d8371;
+  --accent: #1f4d3f;
+  --accent-soft: #d8e3da;
+  --accent-ink: #fdfaf1;
+  --mark: #ecdcae;
+  --mark-strong: #c39b2d;
+  /* 杂志风的点缀色：酒红，用于章节号、强调线、封面 */
+  --wine: #8c2f39;
+  --wine-soft: #efd9d6;
+  --danger: #8c2f39;
+  --shadow: 0 1px 2px rgba(35, 32, 26, 0.08), 0 6px 18px rgba(35, 32, 26, 0.06);
 }
 
 /* ---------------- 主题：护眼（米黄） ---------------- */
