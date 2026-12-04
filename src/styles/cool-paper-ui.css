@@ -1316,7 +1316,20 @@
   opacity: 1;
 }
 
-/* ------------------------------------------------------------ 读完的收束 */
+/* 流畅模式里「可以跳过」的长插入句：左侧一条极淡竖线，不打扰正文
+   —— 看到它就知道这句长、结构绕，但跳过不影响上下文推进 */
+.sent--skippable {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--accent) 26%, transparent);
+  padding-left: 6px;
+  margin-left: -7px;
+}
+
+.sent--skippable:hover {
+  box-shadow: inset 1px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* 读完的收束 */
 .read__done {
   display: flex;
   align-items: flex-start;

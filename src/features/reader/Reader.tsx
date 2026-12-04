@@ -44,6 +44,7 @@ import type {
 } from '@/types'
 import { getSentencesByParagraph } from '@/lib/article'
 import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
+import { canSkipSentence } from '@/lib/stuck'
 import { tokenizeWords } from '@/lib/tokenize'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 
@@ -263,16 +264,31 @@ export function Reader({
                 ¶ {String(paraIndex + 1).padStart(2, '0')}
               </span>
 
-              {sentences.map((sentence) => (
+              {sentences.map((sentence) => {
+                /* 流畅模式给「长插入句」一条极淡的侧线：
+                   跳过它不影响理解，读者可以放心略过；学习模式下不显示（那里直接点开拆）。 */
+                const skippable =
+                  mode === 'flow' && canSkipSentence(sentence.text, { isFirstInParagraph: false })
+                return (
                 <span
                   key={sentence.id}
                   data-sentence-id={sentence.id}
-                  className={cx('sent', decorations?.sentenceClassName?.(sentence))}
+                  className={cx(
+                    'sent',
+                    skippable && 'sent--skippable',
+                    decorations?.sentenceClassName?.(sentence),
+                  )}
                   onClick={() => {
                     if (!sentenceClickable) return
                     onSentenceClick?.(sentence)
                   }}
-                  title={mode === 'study' && sentenceClickable ? '点击句子查看长句解析' : undefined}
+                  title={
+                    mode === 'study' && sentenceClickable
+                      ? '点击句子查看长句解析'
+                      : skippable
+                        ? '这句较长、结构较绕；跳过它不影响读懂上下文'
+                        : undefined
+                  }
                 >
                   {decorations?.renderSentenceOverlay?.(sentence)}
 
@@ -307,7 +323,8 @@ export function Reader({
 
                   {sentence.index < sentences.length - 1 ? ' ' : ''}
                 </span>
-              ))}
+                )
+              })}
 
               {decorations?.renderParagraphExtra?.(paragraph)}
             </p>
