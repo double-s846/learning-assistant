@@ -140,6 +140,13 @@ export function Reader({
     .map((s, i) => `${i + 1}. ${s.reasons.join('、')}：${s.text.slice(0, 48)}…`)
     .join('\n')
 
+  /* 是否把全文所有段落都标记为已读 —— 用来给一个明确的「读完」收束 */
+  const textParagraphs = article.paragraphs.filter((p) => !p.pdfFigure && (p.text ?? '').trim())
+  const allRead =
+    canMarkRead &&
+    textParagraphs.length > 0 &&
+    textParagraphs.every((p) => readParagraphIds?.includes(p.id))
+
   return (
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read" data-mode={mode}>
@@ -306,6 +313,22 @@ export function Reader({
           {group.page > 0 && !article.pdf?.figures && <PdfPageFigures pageNumber={group.page} />}
           </section>
         ))}
+
+        {/* 读完的收束：所有段落都打勾后才出现，给一个明确的完成态 */}
+        {allRead && (
+          <div className="read__done">
+            <span className="read__done-mark" aria-hidden="true">
+              ✓
+            </span>
+            <div>
+              <strong>本篇已读完</strong>
+              <p>
+                {textParagraphs.length} 段全部标记完成 · 生词可以到「复习」里按间隔重复巩固，
+                也可以「导出笔记」把这一篇带走
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
     </PdfDocumentProvider>

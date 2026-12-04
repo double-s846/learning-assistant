@@ -69,16 +69,28 @@ npm run lint       # ESLint 检查
 npm test           # 单元测试（node:test，覆盖切句/切词/词形还原/间隔重复/长句解析）
 ```
 
-**当前测试覆盖**：94 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5 / dict-context-cache 2 / dict-lookup 1），
+**当前测试覆盖**：104 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / export-notes 6 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5 / dict-context-cache 2 / dict-lookup 5），
 全部针对"错了也很难在界面上看出来"的纯函数 ——
 切句的缩写与小数边界、字符区间能否精确还原原文、词形还原候选链、SRS 盒子在 0/5 边界的进退、
-日历 key 的本地时区处理、长句解析的从句切分与主干抽取，以及 PDF 双栏顺序、断行修复、
-中文换行、作者上标与图片区域识别。
+日历 key 的本地时区处理、长句解析的从句切分与主干抽取、导出笔记的表格结构与文件名清洗，
+以及 PDF 双栏顺序、断行修复、中文换行、作者上标与图片区域识别。
 
 > **不需要配置任何环境变量。** `.env.example` 里列出的 key 全是可选增强项，
 > 不填也能完整跑通全部核心流程（详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 的「三级降级」）。
 >
 > 首次启动会自动灌入 3 篇示例文章，所以打开页面即可直接体验，不用先自己找文章。
+>
+> **打开就是封面**（本期目录 + 雕版海图 + 连续打卡）。点「开始阅读」进阅读器；
+> 也可以直接用深链接跳过封面：`?theme=dark` 进夜读、`#/reader` 直接进阅读页。
+
+### 界面
+
+| 封面 / 首页 | 阅读页（纸色） | 阅读页（夜读） |
+|---|---|---|
+| ![封面](docs/screenshots/cover.jpg) | ![纸色](docs/screenshots/reader-light.jpg) | ![夜读](docs/screenshots/reader-dark.jpg) |
+
+视觉语言叫「冷色雕版」：冷白青纸 + 单一青色笔迹 + 发丝线，全程无圆角卡片、无投影、无彩色胶囊。
+规范在 [docs/design/cool-paper/DESIGN-SPEC.md](docs/design/cool-paper/DESIGN-SPEC.md)。
 
 ---
 
@@ -111,6 +123,12 @@ npm test           # 单元测试（node:test，覆盖切句/切词/词形还原
 | 14 | 离线可用 | ✅ | 内置词表 + 公版示例文章，断网也可完整阅读与查词 |
 | 15 | PDF 论文导入 | ✅ | 浏览器本地提取文本、标题与作者，整理常见双栏正文，预览修改后导入 |
 | 16 | 阅读打卡日历 | ✅ | 侧栏迷你月历 + 连续天数；与「复习日历」区分（一个看阅读习惯，一个看复习量） |
+| 17 | 封面 / 首页 | ✅ | 本期目录 + 雕版海图 + 连续打卡点阵，数据取真实文章与打卡记录 |
+| 18 | **快捷键** | ✅ | `→`/`←` 上下一句朗读、`空格` 播放/暂停、`Esc` 关闭浮层；输入框内不拦截 |
+| 19 | **一键切主题** | ✅ | 顶栏「夜读 / 纸色」一键切换，只换色不改版式 |
+| 20 | **导出学习笔记（Markdown）** | ✅ | 文章 + 生词（含掌握度）+ 长难句判定 + 正文，纯前端生成，数据带得走 |
+| 21 | 读完的收束反馈 | ✅ | 全部段落打勾后出现「本篇已读完」，并提示去复习或导出 |
+| 22 | 深链接 | ✅ | `?theme=dark|light|sepia` 指定主题，`#/reader` 直接进阅读页（便于分享与录制） |
 
 ---
 
@@ -212,7 +230,16 @@ learning-assistant/
 | 示例文章《Why Cities Are Planting More Trees…》 | 团队原创 | CC BY 4.0 |
 | 示例文章《The Fox and the Grapes》 | Aesop's Fables, trans. George Fyler Townsend (1867) | Public Domain |
 | 内置离线词表 `glossary/core.json` | 团队整理编写 | CC BY 4.0 |
+| 封面与页边的雕版海图 `public/plate-map.jpg` | 网络图片素材（小红书），见下方说明 | **仅用于本次比赛演示** |
+| 设计参考图 `docs/design/cool-paper/refs/*.jpg` | 团队用 AI 设计工具生成的效果稿 | 团队所有 |
 | 项目源代码 | 团队开发 | MIT（见 [LICENSE](LICENSE)） |
+
+> **关于 `plate-map.jpg`**：这是一张 18 世纪航海图的网络转载版本，来源为小红书，**未能追溯到原始出版方**。
+> 本项目仅在**非商业的课程比赛演示**中使用它作为装饰底纹，不做二次分发，也不作为产品素材。
+> 如果这个项目要对外发布，应当替换为公有领域（Public Domain）的历史地图扫描件
+> （例如 David Rumsey Map Collection 的 CC BY-NC 素材，或 Wikimedia Commons 的 PD-old 图）。
+> 团队已经理解这处不严谨，并在代码里保留了纯 SVG 的等位实现（`src/features/cover/PlateMap.tsx`），
+> 替换成本很低。
 
 > 用户自行导入的文章，版权归原作者所有；本项目仅提供本地阅读与笔记工具，不存储、不分发用户导入的内容。
 > 界面上每篇文章都会显示其授权字段，导入时该字段为必填项。
@@ -288,7 +315,7 @@ PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.githu
 - [x] 工程地基、数据契约、存储层
 - [x] 阅读器、导入、双模式、进度打勾、设置与备份
 - [x] 查词四级降级、生词卡基础版
-- [x] 单元测试（`npm test`，64 个用例）
+- [x] 单元测试（`npm test`，104 个用例）
 - [x] **长句解析**（模块 D）：离线规则层 + 正文内联标注 + 解析缓存 + 可选 LLM 增强（失败自动回落）
 - [x] 复习队列 + 三档评分 + 日历热力图 + 记忆曲线（模块 C，jz-Gong10）
 - [x] PDF 论文图文导入（模块 C 附带）

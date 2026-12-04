@@ -29,6 +29,8 @@ import type { ArticleInput } from '@/lib/article'
 import { useArticles, useProgressList, useSettings, useVocab } from '@/lib/hooks'
 import { articlesStore, checkinStore, isSeeded, markSeeded, progressStore, pdfFileStore } from '@/lib/storage'
 import { toKey } from '@/lib/checkin'
+import { buildNotesMarkdown, downloadMarkdown, notesFileName } from '@/lib/export-notes'
+import { analyzeDifficulty } from '@/lib/difficulty'
 import { buildReviewQueue } from '@/lib/srs'
 
 import '@/styles/app.css'
@@ -119,6 +121,59 @@ export default function App() {
 
   /* 打卡数据变化时同步到封面（别的地方也可能写入，比如导入后自动打卡） */
   useEffect(() => checkinStore.subscribe(() => setCheckinDays(checkinStore.all())), [])
+
+  /**
+   * 键盘快捷键（读长文时手不用离开键盘）：
+   *   → / ←  下一句 / 上一句朗读（未朗读时 → 从头开始）
+   *   Space  播放 / 暂停 / 继续
+   *   Esc    关掉查词气泡与长句解析
+   * 在输入框里打字时不拦截，避免抢走空格与方向键。
+   */
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+
+      if (event.key === 'Escape') {
+        setSelection(null)
+        setParseTarget(null)
+        return
+      }
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        if (tts.status === 'idle' && article) tts.play(article)
+        else tts.skip(1)
+        return
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        tts.skip(-1)
+        return
+      }
+
+      if (event.key === ' ') {
+        // 只在阅读页接管空格，否则会和按钮的默认激活冲突
+        if (view !== 'reader' || !article) return
+        event.preventDefault()
+        if (tts.status === 'speaking') tts.pause()
+        else if (tts.status === 'paused') tts.resume()
+        else tts.play(article)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [tts, article, view])
+
+  /** 导出 Markdown 笔记：纯前端拼文本，不上传任何内容 */
+  function handleExportNotes() {
+    if (!article) return
+    const md = buildNotesMarkdown(article, vocab, analyzeDifficulty(article))
+    downloadMarkdown(md, notesFileName(article))
+  }
 
   function toggleParagraph(paragraphId: string) {
     if (!article) return
@@ -282,13 +337,31 @@ export default function App() {
             复习{dueCount > 0 ? ` ${dueCount}` : ''}
           </button>
 
+          {/* 一键切主题：白天纸色 ⇄ 晚上夜读。演示时一个动作就能看到整页变化 */}
+          <button
+            className="btn"
+            onClick={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
+            title={settings.theme === 'dark' ? '切到浅色（纸）' : '切到夜读（墨）'}
+            aria-label="切换深浅主题"
+          >
+            {settings.theme === 'dark' ? '◑ 纸色' : '◐ 夜读'}
+          </button>
+
+          <button
+            className="btn"
+            onClick={handleExportNotes}
+            title="把这篇的生词与正文导出成 Markdown，数据带得走"
+          >
+            导出笔记
+          </button>
+
           <button
             className="btn btn--ghost"
             aria-label="设置"
             aria-pressed={settingsOpen}
             onClick={() => setSettingsOpen((v) => !v)}
           >
-            ⚙ 设置
+            设置
           </button>
         </header>
 

@@ -1282,6 +1282,45 @@
   opacity: 1;
 }
 
+/* ------------------------------------------------------------ 读完的收束 */
+.read__done {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 34px 0 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-left: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.read__done-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.read__done strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.read__done p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
 /* ------------------------------------------------------------ 滚动条 */
 *::-webkit-scrollbar {
   width: 8px;

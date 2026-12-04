@@ -62,6 +62,8 @@
 | 11-21 | 本地开发（成员待填） | OpenAI Codex | “正文继续使用阅读器文字显示，图片单独提取” | `library/pdf-figures.ts`、`pdf-pages.ts`、`pdf-text.ts`、`pdf.ts`、`reader/PdfPageFigure.tsx`、`Reader.tsx`、`lib/article.ts`、`types.ts`、图片区域测试与文档 | 尚待负责人复核；基于 PDF 绘图操作定位照片/矢量图表，尊重 Form 剪裁边界；以图片标记插入正文，仅渲染图像区域。保留本地文件和备份流程，旧版图文文章自动识别区域。实现与自动测试由 Codex 完成。 |
 | 12-02 | 本地开发（成员待填） | OpenAI Codex | “用句子语境解释单词，并接入千问兼容接口” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词/复习卡显示、`.env.example`、`vite-env.d.ts`、接口测试及相关文档 | 尚待负责人复核；优先返回目标词在当前句中的语境义和简短用法解释；超时、HTTP 错误或未配置 Key 时回退原词典链，并标注来源。仅发送用户点击的词和当前句。代码与自动测试由 Codex 完成。**复核时发现的问题见下方「安全处理记录」。** |
 | 12-02 | double-s846（复核） | DeepSeek Harness | “把硬编码的演示 key 改成只从环境变量读取，并补降级测试” | `src/lib/qwen-context.ts`、`tests/dict-lookup.test.mjs` | 人工发现 `qwen-context.ts` 里写入了真实 API Key（与本文档原先"真实 Key 不写入仓库"的说法矛盾）。改为只读 `VITE_QWEN_API_KEY`，未配置即视为功能未启用；测试改为断言"无 key 时零请求 + 回退离线词表"，并补充"有 key 时能取到语境义""接口异常返回 null"四条用例 |
+| 12-02～12-04 | double-s846 | 豆包（设计稿）、DeepSeek Harness（实现） | “按冷色雕版规范重做界面，并加封面视图、快捷键、导出笔记” | `src/styles/theme-cool-paper.css`、`cool-paper-ui.css`、`src/features/cover/**`、`src/lib/export-notes.ts`、`src/App.tsx`、`Reader.tsx` | **设计稿由豆包生成**（`docs/design/cool-paper/`），实现与取舍由本人在 AI 协助下完成。人工做的实质性判断：① 否决了把难度带做成柱状图/进度条，还原为 12 根 1px 刻线；② 定位并修复 `main.tsx` 中 `global.css` 导入顺序错误导致主题被覆盖的问题（这是"颜色不对"的真正原因）；③ 把硬编码的紫/青两色从句标注改用 `::highlight()` 覆盖为单一强调色；④ 否决"给演示视频造假 LLM 效果"的提议，改为如实说明"可选增强、默认关闭"；⑤ 复核时发现并移除硬编码 API Key（见上一条）。 |
+| 12-04 | double-s846 | DeepSeek Harness | “加三个能演示的小功能：一键切主题、键盘快捷键、导出 Markdown 笔记” | `src/App.tsx`、`src/lib/export-notes.ts`、`tests/export-notes.test.mjs`、`cool-paper-ui.css` | 快捷键只监听阅读页、输入框内不拦截；导出内容只取已有数据（不请求网络），并补 6 个用例覆盖表格结构、文件名清洗与跨文章隔离 |
 
 ### 安全处理记录（2026-12-02）
 
