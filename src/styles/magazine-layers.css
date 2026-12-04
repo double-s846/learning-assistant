@@ -373,6 +373,14 @@
   width: 272px;
   display: flex;
   flex-direction: column;
+  transition: opacity 160ms ease;
+}
+
+/* 真实查词卡栈打开时，这一列让位：同一块页边不能存在两套卡。
+   （让位的是整列，不只是 LOOK UP —— 折线/解析也会被卡片压住。） */
+.app[data-cards='open'] .pl-side {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .pl-chart {
@@ -439,7 +447,7 @@
   position: relative;
   margin-top: 34px;
   padding: 20px 22px 16px;
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.62);
   border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
 }
@@ -471,9 +479,9 @@
 .pl-term__kicker {
   margin: 0 0 10px;
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  color: color-mix(in srgb, var(--ink) 44%, transparent);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
 }
 
 .pl-term__word {
@@ -527,13 +535,14 @@
 .pl-term__foot {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   margin: 18px 0 0;
   padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.14em;
-  color: color-mix(in srgb, var(--ink) 44%, transparent);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
 }
 
 /* 注释框：比术语卡更小更轻，和上面的图表形成三级节奏 */
@@ -541,12 +550,12 @@
   position: relative;
   margin-top: 44px;
   padding: 10px 12px 8px;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.62);
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   font-family: var(--font-serif);
-  font-size: 10px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--ink) 58%, transparent);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
 }
 
 .pl-note p {
@@ -556,9 +565,9 @@
 .pl-note__top {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px !important;
+  margin-bottom: 5px !important;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.12em;
   color: color-mix(in srgb, var(--ink) 74%, transparent);
 }
@@ -568,9 +577,9 @@
   padding-top: 6px;
   border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.14em;
-  color: color-mix(in srgb, var(--ink) 36%, transparent);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
 }
 
 /* 夜读：同一列、同一节奏，只换材质 —— 墨玻璃面板 + 发光的折线 */

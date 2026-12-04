@@ -5,7 +5,7 @@
  * 这样多个同学并行开发时不会都来改同一个文件（合并冲突的主要来源）。
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import type { WordHit } from '@/types'
 import type { WordSelection } from '@/features/vocab/WordPopover'
@@ -13,6 +13,9 @@ import { WordPopover } from '@/features/vocab/WordPopover'
 import { VocabDrawer } from '@/features/vocab/VocabDrawer'
 import { Reader } from '@/features/reader/Reader'
 import type { ReaderDecorations } from '@/features/reader/Reader'
+import type { MarginParse, MarginWord } from '@/features/reader/PageLayers'
+import { getSentenceParse } from '@/features/parse/cache'
+import { DICT_SOURCE_LABEL } from '@/lib/dict'
 import { Sidebar } from '@/features/library/Sidebar'
 import { ImportDialog } from '@/features/library/ImportDialog'
 import { SettingsMenu } from '@/features/settings/SettingsMenu'
@@ -55,6 +58,16 @@ export default function App() {
   const [reviewOpen, setReviewOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [cards, setCards] = useState<(WordSelection & { key: string })[]>([])
+  /**
+   * 页边信息层的数据源（只读、只记录，不参与任何业务判断）：
+   *   lastWord  —— 最近一张查词卡查到的真实结果（卡关掉后仍保留）
+   *   lastParse —— 最近一次点开的句子解析（getSentenceParse 的离线结果）
+   * 两处都只是把已有结果抄一份给装饰层，功能本身仍以原组件为准。
+   */
+  const [lastWord, setLastWord] = useState<MarginWord | null>(null)
+  const [lastParse, setLastParse] = useState<MarginParse | null>(null)
+  /** 最新一张卡的 key：只有最新那张的回包才更新页边，避免旧卡覆盖新卡 */
+  const latestCardKey = useRef('')
   const [parseTarget, setParseTarget] = useState<{ sentenceId: string; text: string } | null>(null)
   /** 首页（封面）与阅读页：封面是默认首屏，符合设计稿；`#/reader` 可直接进阅读页 */
   const [view, setView] = useState<'cover' | 'reader'>(() =>
@@ -221,6 +234,14 @@ export default function App() {
     }
     // 查词卡是「临时查阅台」：最多 3 张，重复的词提到最前，第 4 个挤掉最旧的
     setCards((list) => pushCard(list, { ...next, key: `${next.sentenceId}:${next.word}` }))
+    // 页边立刻换成这个词（释义等真实回包再补），不预设任何内容
+    latestCardKey.current = `${next.sentenceId}:${next.word}`
+    setLastWord({
+      word: next.word,
+      glossZh: '查询中…',
+      sourceZh: '',
+      loading: true,
+    })
   }
 
   /**
@@ -265,7 +286,11 @@ export default function App() {
       />
     )}
 
-    <div className="app" hidden={view === 'cover'}>
+    <div
+      className="app"
+      data-cards={cards.length > 0 ? 'open' : 'idle'}
+      hidden={view === 'cover'}
+    >
       <Sidebar
         articles={articles}
         progressList={progressList}
@@ -387,13 +412,25 @@ export default function App() {
             article={article}
             settings={settings}
             decorations={decorations}
+            margin={{ word: lastWord, parse: lastParse }}
             readParagraphIds={progress?.readParagraphIds ?? []}
             sentenceClickable={settings.mode === 'study'}
             onWordClick={handleWordClick}
             onToggleParagraph={toggleParagraph}
-            onSentenceClick={(sentence) =>
+            onSentenceClick={(sentence) => {
               setParseTarget({ sentenceId: sentence.id, text: sentence.text })
-            }
+              // 页边 BREAKDOWN 用同一份离线解析（纯函数 + 缓存，不额外请求）
+              const parse = getSentenceParse(sentence.text, sentence.id)
+              const paragraph =
+                article.paragraphs.findIndex((p) => p.id === sentence.paragraphId) + 1
+              setLastParse({
+                paragraph: paragraph > 0 ? paragraph : 1,
+                sentence: sentence.text,
+                backbone: parse.backbone,
+                clauseCount: parse.segments.filter((seg) => seg.kind === 'clause').length,
+                sourceZh: '离线规则',
+              })
+            }}
           />
         ) : (
           <div className="empty">
@@ -455,6 +492,19 @@ export default function App() {
               selection={card}
               docked
               onClose={() => setCards((list) => dropCard(list, card.key))}
+              onResult={(result, selection) => {
+                // 只有最新那张卡的回包才写页边，旧卡不影响当前展示
+                if (selection.sentenceId + ':' + selection.word !== latestCardKey.current) return
+                setLastWord({
+                  word: result.word,
+                  phonetic: result.phonetic,
+                  pos: result.pos,
+                  glossZh: result.glossZh,
+                  glossContextZh: result.glossContextZh,
+                  sourceZh: DICT_SOURCE_LABEL[result.source],
+                  loading: false,
+                })
+              }}
             />
           ))}
         </aside>

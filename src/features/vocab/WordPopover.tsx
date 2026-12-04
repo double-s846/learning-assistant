@@ -35,15 +35,23 @@ interface Props {
    * 这样用户可以把三四个词并排放在一起对照，像便签贴在页边。
    */
   docked?: boolean
+  /**
+   * 查词结果回传（可选）。只用于把「已经查到的结果」带给页边信息层，
+   * 不改变本组件任何行为；不传就完全不变。
+   */
+  onResult?: (result: DictResult, selection: WordSelection) => void
 }
 
-export function WordPopover({ selection, onClose, docked = false }: Props) {
+export function WordPopover({ selection, onClose, docked = false, onResult }: Props) {
   const [result, setResult] = useState<DictResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [saved, setSaved] = useState(false)
   const [manualGloss, setManualGloss] = useState('')
   const [lookupAttempt, setLookupAttempt] = useState(0)
   const boxRef = useRef<HTMLDivElement>(null)
+  /** 用 ref 持有回调，避免父级每次渲染都触发重新查词 */
+  const onResultRef = useRef(onResult)
+  onResultRef.current = onResult
 
   // 每次换词重新查。组件由父级用 key 强制重建，因此这里只负责「查」，
   // 不需要在 effect 里手动重置一堆 state（那会触发级联渲染）。
@@ -54,6 +62,7 @@ export function WordPopover({ selection, onClose, docked = false }: Props) {
       if (cancelled) return
       setResult(r)
       setLoading(false)
+      onResultRef.current?.(r, selection)
     })
 
     return () => {
