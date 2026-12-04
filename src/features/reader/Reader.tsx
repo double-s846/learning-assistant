@@ -44,15 +44,16 @@ import type {
 } from '@/types'
 import { getSentencesByParagraph } from '@/lib/article'
 /**
- * 右侧页边的装饰层开关。关闭原因见下面 <PageLayers /> 处的注释：
- * 它展示的是写死的示例内容，会和真实查词卡抢占同一块页边，演示时容易误导。
+ * 右侧页边的信息层开关。内容全部来自真实数据（难度曲线 / 最近查词 / 最近一次句子解析），
+ * 没有数据时那一块就不渲染。保留常量是为了出问题能一行关掉。
  */
-const SHOW_PAGE_LAYERS = false
+const SHOW_PAGE_LAYERS = true
 import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { canSkipSentence } from '@/lib/stuck'
 import { tokenizeWords } from '@/lib/tokenize'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 import { PageLayers } from './PageLayers'
+import type { MarginParse, MarginWord } from './PageLayers'
 
 /**
  * 装饰层插槽集合。全部可选，不传就是"干净阅读"。
@@ -71,11 +72,22 @@ export interface ReaderDecorations {
   renderParagraphExtra?: (paragraph: Paragraph) => ReactNode
 }
 
+/** 右页边信息层的数据，由 App 汇总后传下来；每一项都可能为空 */
+export interface ReaderMargin {
+  word?: MarginWord | null
+  parse?: MarginParse | null
+}
+
 interface Props {
   article: Article
   settings: Settings
   /** 装饰层插槽。不传则只渲染纯正文 */
   decorations?: ReaderDecorations
+  /**
+   * 页边信息层的数据（也是"插槽"的一种，只读）。不传则右栏只出难度曲线，
+   * 查词 / 解析两块等有真实数据才出现。
+   */
+  margin?: ReaderMargin
   /** 已读段落 id 列表。不传则不显示段落勾选按钮 */
   readParagraphIds?: string[]
   /** 句子是否可点（学习模式下为 true，流畅模式下应传 false 以免误触） */
@@ -94,6 +106,7 @@ export function Reader({
   article,
   settings,
   decorations,
+  margin,
   readParagraphIds,
   sentenceClickable = true,
   onToggleParagraph,
@@ -164,14 +177,13 @@ export function Reader({
         <img src="/plate-europe.jpg" alt="" />
       </div>
       {/*
-        页边装饰层（另一个窗口做的示意图复刻）：内容是**写死的**（固定显示 attenuate、
-        固定折线点位），而右侧页边已经被真实的查词卡栈占用 —— 两者重叠，并且会让观众
-        以为「attenuate 是刚查的」。演示不能用写死的内容，所以先关掉。
-
-        保留代码与样式（magazine-layers.css 里的封面渐变、暗色材质、刻度带微调仍然生效），
-        想再看效果把这行改成 <PageLayers /> 即可。
+        页边信息层：三块内容分别来自
+          折线      ← buildGauge 的 12 段真实难度
+          LOOK UP   ← 最近一张查词卡真正查到的词（没有就不渲染）
+          BREAKDOWN ← 最近一次点开的句子解析（离线规则结果，没有就不渲染）
+        真实查词卡打开时，整列让位（.app[data-cards='open'] 那两条 CSS）。
       */}
-      {SHOW_PAGE_LAYERS && <PageLayers />}
+      {SHOW_PAGE_LAYERS && <PageLayers gauge={gauge} word={margin?.word} parse={margin?.parse} />}
       <div className="read__inner">
         <p className="read__kicker">
           {article.source}
