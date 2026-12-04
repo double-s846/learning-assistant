@@ -1,0 +1,645 @@
+﻿/* ============================================================================
+   纸面装饰层 · 示意图8（浅色）/ 示意图6（夜读）
+   ----------------------------------------------------------------------------
+   这一层只回答一个问题：「空着的那块版面，怎么让它像一张排好了的杂志页」。
+
+   约束：正文、目录、顶栏、刻度带、查词卡一行代码都不碰；
+   所有装饰都在 .page-layers（pointer-events:none / aria-hidden）里，
+   z-index 0，压在 .read__inner（z-index 1）下面，永远盖不到字。
+
+   导入顺序：… visual-refine.css → 本文件
+   ========================================================================== */
+
+.page-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ 0 · 米白纸 */
+/* 只在阅读页上纸：封面继续用主题的青白底，一点不受影响。
+   四层叠：右上浅蓝雾 / 右下淡蓝 / 左上高光 / 166° 米白渐变。 */
+[data-theme='light'] {
+  --brass: #8e6b33;
+}
+
+[data-theme='light'] .read {
+  background:
+    radial-gradient(900px 600px at 84% 10%, rgba(146, 176, 190, 0.14), rgba(146, 176, 190, 0) 68%),
+    radial-gradient(760px 520px at 96% 86%, rgba(120, 152, 170, 0.12), rgba(120, 152, 170, 0) 70%),
+    radial-gradient(1000px 700px at 8% 4%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(166deg, #f6f3e7 0%, #f2efe3 54%, #eaebe3 100%);
+}
+
+[data-theme='light'] .read__level {
+  color: var(--brass);
+}
+
+/* 阅读页的侧栏与顶栏也回到米白（封面是另一套 DOM，一点不受影响） */
+[data-theme='light'] .app .side {
+  background: #edf0e4;
+  border-right-color: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+[data-theme='light'] .app .top {
+  background: #f4f2e6;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/* 站点名前的 88×3 青色短横：视觉稿的「栏目牌」 */
+.read__kicker::before {
+  content: '';
+  display: block;
+  width: 88px;
+  height: 3px;
+  margin-bottom: 16px;
+  background: var(--accent);
+  opacity: 0.78;
+}
+
+/* ------------------------------------------------------------ 0b · 刻度带 */
+/* 视觉稿的刻度带是「一排高矮不一的刻线」，中线穿透、上下都有齿。
+   这里只调尺寸与对齐，不改 buildGauge 的 12 根刻线与行内高度。 */
+.read .gauge {
+  height: 96px;
+  margin: 26px 0 0;
+  padding: 0;
+  align-items: center;
+  position: relative;
+  border-bottom: none;
+}
+
+.read .gauge::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  right: -34px;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.read .gauge__spot {
+  flex-basis: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+}
+
+.read .gauge__tick {
+  transform: scaleY(3.2);
+  transform-origin: center center;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+.read .gauge__tick--hard {
+  width: 2px;
+  background: var(--accent);
+}
+
+.read .gauge__max {
+  top: 2px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+}
+
+.read .gauge__foot {
+  margin: 10px 0 40px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--ink) 48%, transparent);
+}
+
+.read .gauge__scale {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+/* ------------------------------------------------------------ 1 · 网格纸 */
+/* 78px 竖线 + 更淡横线；两层叠起来像坐标纸，不是方格纸。
+   径向遮罩让上半段清晰、下半段化掉，避免整页被线切碎。 */
+.pl-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, transparent) 0 1px, transparent 1px 78px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 18%, transparent) 0 1px, transparent 1px 78px);
+  background-position: 0 0, 0 56px;
+  -webkit-mask-image: radial-gradient(120% 90% at 55% 18%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 55% 18%, #000 0%, rgba(0, 0, 0, 0.55) 46%, transparent 78%);
+}
+
+/* ------------------------------------------------------------ 2 · 右上浅蓝薄雾 */
+.pl-haze {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 560px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 13%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 5%, transparent) 52%,
+    color-mix(in srgb, var(--accent) 9%, transparent) 100%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 40%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 40%, #000 100%);
+}
+
+/* ------------------------------------------------------------ 3 · 浅蓝几何色块 */
+/* 只有三块，低对比、贴边，作用是「暗示版心之外还有栏目」。 */
+.pl-blocks i {
+  position: absolute;
+  display: block;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.pl-blocks i:nth-child(1) {
+  right: 150px;
+  top: 152px;
+  width: 226px;
+  height: 322px;
+  background: linear-gradient(
+    200deg,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    color-mix(in srgb, var(--accent) 1%, transparent) 70%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 62%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.85) 62%, #000 100%);
+}
+
+.pl-blocks i:nth-child(2) {
+  right: 40px;
+  top: 552px;
+  width: 128px;
+  height: 104px;
+  background: linear-gradient(180deg, rgba(142, 107, 51, 0.07), rgba(142, 107, 51, 0.015));
+}
+
+.pl-blocks i:nth-child(3) {
+  right: 288px;
+  bottom: 70px;
+  width: 210px;
+  height: 200px;
+  background: color-mix(in srgb, var(--accent) 3%, transparent);
+}
+
+/* ------------------------------------------------------------ 4 · 罗盘 */
+.pl-compass {
+  position: absolute;
+  right: 56px;
+  top: 56px;
+  width: 138px;
+  height: 138px;
+  color: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+.pl-compass__dial {
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+/* 内圈虚线圈：和外圈留一条缝，读成「刻度盘」而不是一个圆圈 */
+.pl-compass__dial::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 50%;
+}
+
+/* 四向刻线（上下左右各一根） */
+.pl-compass::before,
+.pl-compass::after {
+  content: '';
+  position: absolute;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+.pl-compass::before {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  transform: translateX(-0.5px);
+}
+
+.pl-compass::after {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.pl-compass__needle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 40px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  transform: translate(-50%, -100%) rotate(-18deg);
+  transform-origin: 50% 100%;
+}
+
+.pl-compass__n {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+
+/* ------------------------------------------------------------ 5 · 夜读专属 */
+/* 点阵 / 扫描线 / 竖排页边小字 —— 只在暗色出现，浅色靠 display:none 彻底摘掉。 */
+.pl-dots,
+.pl-scan,
+.pl-rail,
+.pl-caption {
+  display: none;
+}
+
+[data-theme='dark'] .pl-grid {
+  opacity: 0.1;
+}
+
+[data-theme='dark'] .pl-haze,
+[data-theme='dark'] .pl-blocks,
+[data-theme='dark'] .pl-side {
+  display: none;
+}
+
+[data-theme='dark'] .pl-compass {
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+
+[data-theme='dark'] .pl-dots {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 40%, transparent) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(90% 80% at 62% 30%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(90% 80% at 62% 30%, #000 0%, transparent 72%);
+}
+
+[data-theme='dark'] .pl-scan {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--ink) 12%, transparent) 3px 4px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 3%, #000 22%, #000 70%, transparent 96%);
+  mask-image: linear-gradient(180deg, transparent 3%, #000 22%, #000 70%, transparent 96%);
+}
+
+/* 页边竖排小字：竖排靠 writing-mode，不占横排空间 */
+[data-theme='dark'] .pl-rail {
+  display: flex;
+  position: absolute;
+  right: 22px;
+  top: 300px;
+  align-items: center;
+  gap: 10px;
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+[data-theme='dark'] .pl-rail i {
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: color-mix(in srgb, var(--accent) 56%, transparent);
+}
+
+[data-theme='dark'] .pl-caption {
+  display: block;
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 286px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+[data-theme='dark'] .pl-caption__bar {
+  display: block;
+  width: 34px;
+  height: 2px;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+
+[data-theme='dark'] .pl-caption b {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+/* ------------------------------------------------------------ 6 · 浅色右栏 */
+/* 一整列，right 固定、宽度固定：和三块内容一起构成「侧边信息带」，
+   位置贴着版心右侧留白，不越界到正文列。 */
+.pl-side {
+  position: absolute;
+  right: 56px;
+  top: 300px;
+  width: 272px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-chart {
+  position: relative;
+  padding: 8px 10px 6px;
+  background: color-mix(in srgb, var(--bg-elevated) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.pl-chart__meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+.pl-chart__meta span:last-child {
+  color: color-mix(in srgb, var(--accent) 86%, transparent);
+}
+
+.pl-chart svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+.pl-rule,
+.pl-rule--dash {
+  stroke: color-mix(in srgb, var(--ink) 26%, transparent);
+  stroke-width: 1;
+}
+
+.pl-rule--dash {
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.pl-chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.pl-chart__mark {
+  stroke: color-mix(in srgb, var(--accent) 70%, transparent);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.pl-chart__note {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+
+/* 术语卡：半透明纸色 + 四角定位符，像一张贴在版面上的便签 */
+.pl-term {
+  position: relative;
+  margin-top: 34px;
+  padding: 20px 22px 16px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* 四角定位符：两条 11px 细线组成的直角，压在卡片的角上 */
+.pl-term::before,
+.pl-term::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 1px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) left top / 11px 1px no-repeat;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.pl-term::before {
+  left: -1px;
+  top: -1px;
+}
+
+.pl-term::after {
+  right: -1px;
+  bottom: -1px;
+  transform: rotate(180deg);
+}
+
+.pl-term__kicker {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--ink) 44%, transparent);
+}
+
+.pl-term__word {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.pl-term__ipa {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+
+.pl-term__rule {
+  height: 1px;
+  margin: 16px 0 12px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.pl-term__def {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+
+.pl-term__ctx {
+  position: relative;
+  margin: 0;
+  padding-left: 10px;
+  font-family: var(--font-serif);
+  font-size: 12px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 56%, transparent);
+}
+
+.pl-term__ctx i {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: color-mix(in srgb, var(--accent) 54%, transparent);
+}
+
+.pl-term__foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--ink) 44%, transparent);
+}
+
+/* 注释框：比术语卡更小更轻，和上面的图表形成三级节奏 */
+.pl-note {
+  position: relative;
+  margin-top: 44px;
+  padding: 10px 12px 8px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  font-family: var(--font-serif);
+  font-size: 10px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+.pl-note p {
+  margin: 0;
+}
+
+.pl-note__top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px !important;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--ink) 74%, transparent);
+}
+
+.pl-note__foot {
+  margin-top: 10px !important;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--ink) 36%, transparent);
+}
+
+/* ------------------------------------------------------------ 7 · 欧洲铜版图 */
+/* 复用已有的 .read__plate 容器（不改 JSX 层级），只换图源与叠法：
+   放大到 520px 宽、multiply 融纸、左缘长遮罩，浓度 0.52。 */
+.read__plate {
+  top: -40px;
+  right: -28px;
+  width: 520px;
+  height: 1060px;
+  opacity: 0.52;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(92deg, transparent 4%, rgba(0, 0, 0, 0.7) 34%, #000 62%);
+  mask-image: linear-gradient(92deg, transparent 4%, rgba(0, 0, 0, 0.7) 34%, #000 62%);
+}
+
+.read__plate img {
+  object-position: 52% 42%;
+  filter: grayscale(1) contrast(0.86) brightness(1.32);
+}
+
+[data-theme='dark'] .read__plate {
+  opacity: 0.1;
+  mix-blend-mode: screen;
+}
+
+[data-theme='dark'] .read__plate img {
+  filter: grayscale(1) invert(1) contrast(1.4) brightness(0.9);
+}
+
+/* ------------------------------------------------------------ 8 · 夜读照片 */
+/* 照片只当「纸背的印花」：放大取无字区域 → 模糊 3.2px → 压到只剩高光
+   → 左侧 34% 完全透明（正文区不吃灰）→ screen 混合让它发光。 */
+[data-theme='dark'] .read::before,
+[data-theme='dark'] .read::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  mix-blend-mode: screen;
+}
+
+[data-theme='dark'] .read::before {
+  right: -120px;
+  bottom: -180px;
+  width: 1100px;
+  height: 900px;
+  background-image: url('/read-texture-a.jpg');
+  opacity: 0.5;
+  filter: blur(2.6px) grayscale(0.35) brightness(0.3) contrast(1.6);
+  -webkit-mask-image: linear-gradient(95deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.45) 56%, #000 100%);
+  mask-image: linear-gradient(95deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.45) 56%, #000 100%);
+}
+
+[data-theme='dark'] .read::after {
+  left: 26%;
+  bottom: -260px;
+  width: 900px;
+  height: 760px;
+  background-image: url('/read-texture-b.jpg');
+  opacity: 0.28;
+  filter: blur(3.6px) grayscale(0.5) brightness(0.2) contrast(1.7);
+  -webkit-mask-image: radial-gradient(90% 80% at 50% 60%, #000 20%, transparent 74%);
+  mask-image: radial-gradient(90% 80% at 50% 60%, #000 20%, transparent 74%);
+}
+
+/* 夜读：底色压成青墨，与示意图6 的纸色对齐（浅色不动） */
+[data-theme='dark'] .read {
+  background-color: #0d1719;
+}
+
+/* ------------------------------------------------------------ 9 · 窄屏 */
+@media (max-width: 1280px) {
+  .pl-side,
+  .pl-blocks,
+  .pl-haze,
+  .pl-compass {
+    display: none;
+  }
+}

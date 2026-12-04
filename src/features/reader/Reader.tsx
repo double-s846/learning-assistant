@@ -47,6 +47,7 @@ import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { canSkipSentence } from '@/lib/stuck'
 import { tokenizeWords } from '@/lib/tokenize'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
+import { PageLayers } from './PageLayers'
 
 /**
  * 装饰层插槽集合。全部可选，不传就是"干净阅读"。
@@ -152,11 +153,12 @@ export function Reader({
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
     <div className="read" data-mode={mode}>
       {/* 右侧页边的雕版水印：撑住留白，不进正文列（设计稿 3 / 4 节）
-          用真雕版（public/plate-map.jpg）而不是矢量线稿：矢量在 9% 下只剩几条线，
+          用真雕版（public/plate-europe.jpg）而不是矢量线稿：矢量在 9% 下只剩几条线，
           读起来像「图没加载出来」。 */}
       <div className="read__plate" aria-hidden="true">
-        <img src="/plate-map.jpg" alt="" />
+        <img src="/plate-europe.jpg" alt="" />
       </div>
+      <PageLayers />
       <div className="read__inner">
         <p className="read__kicker">
           {article.source}

@@ -40,6 +40,8 @@ import '@/styles/theme-cool-paper.css'
 import '@/styles/cool-paper-ui.css'
 /* 视觉校正层：字体对比度 / 纸的颗粒 / 标题尺度 / 页边雕版 / 顶栏降噪 */
 import '@/styles/visual-refine.css'
+/* 纸面装饰层：网格 / 欧洲铜版图 / 右栏三块 / 夜读照片（示意图6、示意图8） */
+import '@/styles/magazine-layers.css'
 
 export default function App() {
   const articles = useArticles()

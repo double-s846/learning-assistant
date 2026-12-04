@@ -1329,6 +1329,16 @@
   background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
+/* 「本句中」那块：结论一行 + 依据一行 */
+.pop__context-basis {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
 /* 读完的收束 */
 .read__done {
   display: flex;

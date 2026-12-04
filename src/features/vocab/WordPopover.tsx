@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DictResult, VocabEntry, WordHit } from '@/types'
 import { DICT_SOURCE_LABEL, isQwenContextEnabled, lookup } from '@/lib/dict'
+import { senseInContext, shouldShowSense } from '@/lib/context-sense'
 import { createId, ID_PREFIX } from '@/lib/id'
 import { vocabStore } from '@/lib/storage'
 
@@ -181,6 +182,20 @@ export function WordPopover({ selection, onClose, docked = false }: Props) {
           {result.glossContextZh && (
             <p className="pop__context-note"><strong>句中用法</strong>{result.glossContextZh}</p>
           )}
+
+          {/* 规则版「本句中」：没有模型结果时兜底，让语境义这项功能在零配置下也看得见。
+              判不准就不显示，绝不猜。 */}
+          {!result.glossContextZh && (() => {
+            const sense = senseInContext(selection.word, selection.sentence)
+            if (!shouldShowSense(undefined, sense)) return null
+            return (
+              <p className="pop__context-note">
+                <strong>本句中</strong>
+                {sense.zh}
+                <span className="pop__context-basis">依据：{sense.reason}</span>
+              </p>
+            )
+          })()}
 
           {needsManual && (
             <div className="field" style={{ marginTop: 10 }}>
