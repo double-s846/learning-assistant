@@ -49,8 +49,11 @@ body::after {
 /* ------------------------------------------------------------ 阅读页 */
 .read {
   padding: 44px 48px 120px;
-  /* 让页边雕版可以出血，而不会把横向滚动条带出来 */
-  overflow: hidden;
+  /* 只裁横向（页边雕版要出血），纵向必须能滚。
+     ⚠️ 这里曾经写成 overflow: hidden —— 那会让长文既看不完也滚不动，
+     而且本文件在 cool-paper-ui.css 之后导入，会把那边的 overflow-y:auto 覆盖掉。 */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .read__inner {
