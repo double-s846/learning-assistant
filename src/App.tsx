@@ -328,10 +328,7 @@ export default function App() {
             onDiagnose={async () => setTtsDiag(await tts.diagnose())}
           />
 
-          <button className="btn" onClick={() => setImportOpen(true)}>
-            导入文章
-          </button>
-
+          {/* 导入文章的入口在侧栏（"+ 导入文章"），顶栏只留高频项，避免一排等权按钮 */}
           <button
             className="btn"
             aria-pressed={reviewOpen}

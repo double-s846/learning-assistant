@@ -184,6 +184,9 @@ export function Reader({
           <p className="read__hint">
             <i aria-hidden="true" />
             学习模式 · 点词查义，点句子看长句结构与成分
+            <span className="read__hint-legend">
+              <span className="w--saved">点状下划线</span> = 已收藏
+            </span>
           </p>
         )}
 
@@ -207,7 +210,7 @@ export function Reader({
                 key={i}
                 className="gauge__spot"
                 style={{ flexGrow: Math.max(1, Math.round(tick.words / 6)) }}
-                title={`第 ${i + 1} 段 · ${tick.level} · ${tick.words} 词`}
+                title={`¶ ${String(tick.paragraph).padStart(2, '0')} · ${tick.level} · ${tick.words} 词`}
               >
                 <i
                   className={`gauge__tick${i === hardestIndex ? ' gauge__tick--hard' : ''}`}

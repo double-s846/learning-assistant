@@ -447,14 +447,28 @@
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
-/* 已收藏生词：点状下划线，不改字色 */
+/* 已收藏生词：点状下划线 + 极淡的高亮笔触（不用荧光色，保持单色）
+   目的是「扫一遍正文就知道哪些词我收过」，但又不至于干扰连续阅读。 */
 .w--saved {
   border-bottom: 0;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 14%, transparent) 0.32em,
+    transparent 0.32em
+  );
+}
+
+.w--saved:hover {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0.34em,
+    transparent 0.34em
+  );
 }
 
 /* 句子：解析焦点用淡底 + 左侧 2px 竖条 */
@@ -1264,6 +1278,33 @@
   height: 4px;
   background: var(--accent);
   opacity: 0.7;
+}
+
+/* 提示行里的图例：说明「点状下划线 = 已收藏」 */
+.read__hint-legend {
+  margin-left: auto;
+  color: var(--ink-faint);
+}
+
+.read__hint-legend .w--saved {
+  padding: 0 2px;
+}
+
+/* 封面底部推荐：标题只占一行，避免长标题把点阵挤歪 */
+.cover__pick {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 16px;
+}
+
+.cover__list li {
+  min-width: 0;
+}
+
+.cover__list button {
+  width: 100%;
 }
 
 /* 模式开关：非当前态压淡，当前态才有青色下划线 —— 让「切没切」肉眼可判 */

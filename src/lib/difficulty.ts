@@ -242,6 +242,8 @@ export interface GaugeTick {
   score: number
   level: CefrLevel
   words: number
+  /** 落在第几段正文（1 起）——用来和正文左沟的 ¶ 序号对上 */
+  paragraph: number
 }
 
 /**
@@ -249,28 +251,50 @@ export interface GaugeTick {
  *
  * 设计稿要求「12 根刻线、纯线不填充」，而文章通常只有 4–6 段。
  * 所以按**字符数**把全文切成等长的 N 份（默认 12），每份单独算难度：
- * 刻线数量与段落数解耦，短文章也不会出现只剩两三根线。
+ * 刻线数量与段落数解耦，短文章也不会只剩两三根线。
+ *
+ * 每一份还会记住它落在第几段正文里，这样悬停提示能写成「¶ 03」，
+ * 和正文左沟的页码一致 —— 用户不用在两种编号之间换算。
  *
  * 归一化只做一次：最易 = 0，最难 = 1，中间线性映射。
  */
 export function buildGauge(article: Article, tickCount = 12): GaugeTick[] {
-  const text = article.paragraphs
-    .filter((p) => !p.pdfFigure && (p.text ?? '').trim().length > 0)
-    .map((p) => p.text.trim())
-    .join('\n')
+  const textParagraphs = article.paragraphs.filter(
+    (p) => !p.pdfFigure && (p.text ?? '').trim().length > 0,
+  )
+  if (textParagraphs.length === 0) return []
+
+  const text = textParagraphs.map((p) => p.text.trim()).join('\n')
   if (!text) return []
 
-  const size = Math.max(1, Math.ceil(text.length / tickCount))
-  const chunks: string[] = []
-  for (let i = 0; i < tickCount; i += 1) {
-    const piece = text.slice(i * size, (i + 1) * size).trim()
-    if (piece.length > 0) chunks.push(piece)
+  /** 每个字符位置属于第几段（1 起）：把段落边界记下来，切片时二分查 */
+  const starts: number[] = []
+  let cursor = 0
+  for (const paragraph of textParagraphs) {
+    starts.push(cursor)
+    cursor += paragraph.text.trim().length + 1 // +1 是连接用的换行
+  }
+  const paragraphAt = (offset: number) => {
+    let index = 0
+    for (let i = 0; i < starts.length; i += 1) {
+      if (offset >= starts[i]) index = i
+      else break
+    }
+    return index + 1
   }
 
-  const raw = chunks.map((piece) => {
+  const size = Math.max(1, Math.ceil(text.length / tickCount))
+  const chunks: Array<{ piece: string; paragraph: number }> = []
+  for (let i = 0; i < tickCount; i += 1) {
+    const start = i * size
+    const piece = text.slice(start, start + size).trim()
+    if (piece.length > 0) chunks.push({ piece, paragraph: paragraphAt(start) })
+  }
+
+  const raw = chunks.map(({ piece, paragraph }) => {
     const m = metricsOf(piece)
     const score = scoreMetrics(m)
-    return { score, level: scoreToLevel(score), words: m.words }
+    return { score, level: scoreToLevel(score), words: m.words, paragraph }
   })
 
   const min = Math.min(...raw.map((r) => r.score))
