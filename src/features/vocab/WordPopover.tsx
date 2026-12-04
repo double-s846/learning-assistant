@@ -29,9 +29,14 @@ export type WordSelection = WordHit & {
 interface Props {
   selection: WordSelection
   onClose: () => void
+  /**
+   * 停靠在右页边的卡片形态：不跟随单词、不因点到别处而关闭。
+   * 这样用户可以把三四个词并排放在一起对照，像便签贴在页边。
+   */
+  docked?: boolean
 }
 
-export function WordPopover({ selection, onClose }: Props) {
+export function WordPopover({ selection, onClose, docked = false }: Props) {
   const [result, setResult] = useState<DictResult | null>(null)
   const [loading, setLoading] = useState(true)
   const [saved, setSaved] = useState(false)
@@ -55,15 +60,18 @@ export function WordPopover({ selection, onClose }: Props) {
     }
   }, [selection.word, selection.sentence, lookupAttempt])
 
-  // 点外面 / Esc 关闭
+  // 点外面 / Esc 关闭。停靠形态下「点外面不关」——否则没法并排对照好几个词。
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
+    document.addEventListener('keydown', onKey)
+    if (docked) {
+      return () => document.removeEventListener('keydown', onKey)
+    }
     const onDown = (e: MouseEvent) => {
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) onClose()
     }
-    document.addEventListener('keydown', onKey)
     // 延后一拍，避免触发这次点击本身又立刻关掉
     const timer = setTimeout(() => document.addEventListener('mousedown', onDown), 0)
     return () => {
@@ -71,7 +79,7 @@ export function WordPopover({ selection, onClose }: Props) {
       document.removeEventListener('mousedown', onDown)
       clearTimeout(timer)
     }
-  }, [onClose])
+  }, [onClose, docked])
 
   function handleSave() {
     if (!result) return
@@ -113,18 +121,30 @@ export function WordPopover({ selection, onClose }: Props) {
     setLookupAttempt((attempt) => attempt + 1)
   }
 
-  // 气泡定位：优先放上方，空间不够就放下方
-  const top = selection.y > 320 ? selection.y - 20 : selection.y + 28
-  const style = {
-    left: Math.min(Math.max(12, selection.x - 160), window.innerWidth - 332),
-    top: Math.max(12, Math.min(top, window.innerHeight - 300)),
-    transform: selection.y > 320 ? 'translateY(-100%)' : undefined,
-  }
+  // 气泡定位：优先放上方，空间不够就放下方。停靠形态由 CSS 排布，不用这里算。
+  const style = docked
+    ? undefined
+    : {
+        left: Math.min(Math.max(12, selection.x - 160), window.innerWidth - 332),
+        top: Math.max(12, Math.min(selection.y > 320 ? selection.y - 20 : selection.y + 28, window.innerHeight - 300)),
+        transform: selection.y > 320 ? 'translateY(-100%)' : undefined,
+      }
 
   const needsManual = result !== null && !result.glossZh
 
   return (
-    <div className="pop" ref={boxRef} style={style} role="dialog" aria-label="查词">
+    <div
+      className={docked ? 'pop pop--docked' : 'pop'}
+      ref={boxRef}
+      style={style}
+      role="dialog"
+      aria-label="查词"
+    >
+      {docked && (
+        <button className="pop__close" onClick={onClose} aria-label="关闭这张卡片" title="关闭">
+          ×
+        </button>
+      )}
       {/* 四角十字规矩线：印刷套准标记，设计稿要求的记忆点 */}
       <span className="pop__cross pop__cross--tl" aria-hidden="true" />
       <span className="pop__cross pop__cross--tr" aria-hidden="true" />

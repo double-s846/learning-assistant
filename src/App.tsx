@@ -30,6 +30,7 @@ import { useArticles, useProgressList, useSettings, useVocab } from '@/lib/hooks
 import { articlesStore, checkinStore, isSeeded, markSeeded, progressStore, pdfFileStore } from '@/lib/storage'
 import { toKey } from '@/lib/checkin'
 import { buildNotesMarkdown, downloadMarkdown, notesFileName } from '@/lib/export-notes'
+import { CARD_LIMIT, dropCard, pushCard } from '@/lib/word-cards'
 import { analyzeDifficulty } from '@/lib/difficulty'
 import { buildReviewQueue } from '@/lib/srs'
 
@@ -51,7 +52,7 @@ export default function App() {
   const [vocabOpen, setVocabOpen] = useState(false)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [selection, setSelection] = useState<WordSelection | null>(null)
+  const [cards, setCards] = useState<(WordSelection & { key: string })[]>([])
   const [parseTarget, setParseTarget] = useState<{ sentenceId: string; text: string } | null>(null)
   /** 首页（封面）与阅读页：封面是默认首屏，符合设计稿；`#/reader` 可直接进阅读页 */
   const [view, setView] = useState<'cover' | 'reader'>(() =>
@@ -136,7 +137,7 @@ export default function App() {
       if (event.metaKey || event.ctrlKey || event.altKey) return
 
       if (event.key === 'Escape') {
-        setSelection(null)
+        setCards([])
         setParseTarget(null)
         return
       }
@@ -211,11 +212,13 @@ export default function App() {
     event: ReactMouseEvent<HTMLSpanElement>,
   ) {
     const rect = event.currentTarget.getBoundingClientRect()
-    setSelection({
+    const next: WordSelection = {
       ...hit,
       x: rect.left + rect.width / 2,
       y: rect.top,
-    })
+    }
+    // 查词卡是「临时查阅台」：最多 3 张，重复的词提到最前，第 4 个挤掉最旧的
+    setCards((list) => pushCard(list, { ...next, key: `${next.sentenceId}:${next.word}` }))
   }
 
   /**
@@ -441,12 +444,21 @@ export default function App() {
         onClose={() => setParseTarget(null)}
       />
 
-      {selection && article && (
-        <WordPopover
-          key={`${selection.sentenceId}:${selection.word}`}
-          selection={selection}
-          onClose={() => setSelection(null)}
-        />
+      {/* 右侧查词卡栈：临时查阅台，最多 3 张；关掉即消失，进生词本才永久保存 */}
+      {cards.length > 0 && article && (
+        <aside className="cards" aria-label="查词卡">
+          <p className="cards__hint">
+            临时查阅 · 最多 {CARD_LIMIT} 张 · 关掉即消失，加入生词本才会进入复习
+          </p>
+          {cards.map((card) => (
+            <WordPopover
+              key={card.key}
+              selection={card}
+              docked
+              onClose={() => setCards((list) => dropCard(list, card.key))}
+            />
+          ))}
+        </aside>
       )}
     </>
   )
