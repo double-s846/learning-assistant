@@ -10,7 +10,6 @@ import { useMemo } from 'react'
 import type { Article } from '@/types'
 import { analyzeDifficulty } from '@/lib/difficulty'
 import { currentStreak, toKey } from '@/lib/checkin'
-import { PlateMap } from './PlateMap'
 
 interface Props {
   articles: Article[]
@@ -112,7 +111,9 @@ export function Cover({
           <div className="cover__plate">
             <div className="cover__swatch cover__swatch--tl" />
             <div className="cover__swatch cover__swatch--br" />
-            <PlateMap />
+            {/* 1761 年加勒比海雕版海图（public/plate-map.jpg）。
+                矢量的 PlateMap 在 1:1 下能看，但做「整块雕版」撑不住版面。 */}
+            <img className="plate" src="/plate-map.jpg" alt="" />
           </div>
         </div>
       </div>

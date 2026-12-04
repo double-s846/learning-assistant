@@ -1,0 +1,225 @@
+/* ============================================================================
+   视觉校正层 · 让实现回到视觉稿的「版面感」
+   ----------------------------------------------------------------------------
+   与 cool-paper-ui.css 的分工：
+     cool-paper-ui.css  → 结构骨架（已有，不动）
+     本文件              → 只做「像不像印刷品」这一件事：
+                          字体对比度 / 纸的颗粒 / 标题尺度 / 页边雕版 / 顶栏降噪
+
+   为什么前两层落地后仍然「不像」：视觉稿的说服力来自三件东西，
+   而这三件恰好是 CSS 里最容易漏掉的 ——
+     1) 高对比衬线（细发丝 + 粗竖干）。系统 serif 落到 Georgia/Palatino，
+        笔画又圆又匀，气质立刻变成「网页」而不是「铅字」。
+     2) 纸的颗粒与水渍。纯 #E9F1F1 是平面色，视觉稿是一张有纤维的纸。
+     3) 大标题的优势。64px 在 640px 栏里只能排三行，视觉稿是两行压满。
+
+   导入顺序：app.css → theme-cool-paper.css → cool-paper-ui.css → 本文件
+   ========================================================================== */
+
+/* ------------------------------------------------------------ 字体 */
+/* 显示体用 Bodoni MT（Windows 自带，Didone 高对比）；
+   正文用 Sitka Text（微软为长文阅读做的衬线，笔画比 Georgia 干净）；
+   中文回落到 Noto Serif SC，Windows 10+ 自带，不会掉到宋体位图。 */
+:root {
+  --font-display: 'Bodoni MT', 'Didot', 'Playfair Display', 'Iowan Old Style', 'Noto Serif SC', serif;
+  --font-serif: 'Sitka Text', 'Iowan Old Style', 'Palatino Linotype', 'Noto Serif SC', 'Songti SC', serif;
+  --content-max: 662px;
+}
+
+/* ------------------------------------------------------------ 纸 */
+/* 一层极淡的胶片颗粒。mix-blend-mode: multiply 让它「长在纸里」，
+   而不是浮在上面的一层灰。夜读版反过来用 screen。 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+}
+
+[data-theme='dark'] body::after {
+  opacity: 0.09;
+  mix-blend-mode: screen;
+}
+
+/* ------------------------------------------------------------ 阅读页 */
+.read {
+  padding: 44px 48px 120px;
+  /* 让页边雕版可以出血，而不会把横向滚动条带出来 */
+  overflow: hidden;
+}
+
+.read__inner {
+  margin-left: 104px;
+}
+
+.read__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 4.7vw, 66px);
+  line-height: 1;
+  letter-spacing: -0.012em;
+  -webkit-line-clamp: 2;
+}
+
+/* 正文用文本衬线；首行缩进按视觉稿收紧到 1.6em */
+.para {
+  font-family: var(--font-serif);
+  text-indent: 1.6em;
+  letter-spacing: 0.004em;
+}
+
+/* 从句标注：视觉稿的正文是干净的。
+   学习模式的「可点」提示改成悬停/聚焦时才出现，不再满屏下划线。 */
+::highlight(parse-clause) {
+  background-color: transparent;
+  text-decoration: none;
+}
+
+::highlight(parse-modifier) {
+  background-color: transparent;
+  text-decoration: none;
+}
+
+.clause[data-kind] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.sent:hover .clause[data-kind],
+.sent--focus .clause[data-kind] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------ 右侧页边雕版 */
+/* 用真雕版（public/plate-map.jpg，1761 年加勒比海图）代替矢量线稿：
+   矢量在 9% 透明度下只剩几条线，读起来像「没加载出来的图」。 */
+.read__plate {
+  top: -60px;
+  right: -210px;
+  width: 720px;
+  height: 1040px;
+  opacity: 0.065;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(100deg, transparent 8%, #000 52%, #000 100%);
+  mask-image: linear-gradient(100deg, transparent 8%, #000 52%, #000 100%);
+}
+
+.read__plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 取图的中下部：那里是海岸线与等深线，没有「ANTILLES」这种大字标题 */
+  object-position: 46% 62%;
+  /* 把浅青的扫描件压成墨色，才压得住正文的墨 */
+  filter: grayscale(0.55) contrast(1.7) brightness(0.85);
+}
+
+[data-theme='dark'] .read__plate {
+  opacity: 0.08;
+  mix-blend-mode: screen;
+}
+
+[data-theme='dark'] .read__plate img {
+  filter: grayscale(1) contrast(1.4) brightness(1.05);
+}
+
+/* ------------------------------------------------------------ 顶栏降噪 */
+/* 文本框里的滑杆在 56px 高度下会变成「一个点一根线」，收成纯数字 */
+.tts__rate input[type='range'] {
+  display: none;
+}
+
+.tts__rate {
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+/* ------------------------------------------------------------ 侧栏 */
+/* 条目编号没进 DOM，但 .art-item__meta 仍为它留了 25px 缩进 —— 视觉上会「缩一格」 */
+.art-item__meta {
+  padding-left: 0;
+}
+
+/* 打卡点阵：格子小一点、空格子更淡，才像印出来的点阵而不是表单 */
+.checkin__cell {
+  height: 7px;
+}
+
+.checkin__cell:not([data-checked='true']) {
+  border-color: color-mix(in srgb, var(--border-strong) 45%, transparent);
+}
+
+/* ------------------------------------------------------------ 封面 */
+.cover__main {
+  padding: 0 48px;
+}
+
+.cover__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(72px, 8.4vw, 132px);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+
+/* 描边字：1px 在 130px 的字身上会虚成灰线，加粗到 1.6px 才立得住 */
+.cover__title-outline {
+  -webkit-text-stroke: 1.6px var(--ink);
+  text-stroke: 1.6px var(--ink);
+  margin-left: 12px;
+}
+
+.cover__plate {
+  width: min(478px, 100%);
+}
+
+/* 雕版图：multiply 让扫描件的纸底自动融进页面底色，只留下墨线 */
+.plate {
+  mix-blend-mode: multiply;
+  filter: grayscale(0.55) contrast(1.35) brightness(0.94);
+}
+
+/* 两块洗色压在图上（而不是藏在图后），才会读成「拼贴」。
+   这里用正常混合的「薄纱」，而不是 multiply：multiply 只压暗，白纱压不亮。 */
+.cover__swatch {
+  mix-blend-mode: normal;
+  z-index: 3;
+}
+
+.cover__swatch--tl {
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+}
+
+.cover__swatch--br {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+/* 夜读版：先把扫描件反相（纸变黑、墨线变亮），再 screen 上去，
+   黑底自然消失，只剩发亮的刻线。直接 screen 会把整张浅色扫描件糊成一块亮板。 */
+[data-theme='dark'] .plate {
+  mix-blend-mode: screen;
+  filter: grayscale(1) invert(1) contrast(1.7) brightness(0.95);
+  opacity: 0.62;
+}
+
+[data-theme='dark'] .cover__swatch--tl {
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+}
+
+[data-theme='dark'] .cover__swatch--br {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ------------------------------------------------------------ 窄屏 */
+@media (max-width: 1180px) {
+  .read {
+    overflow: visible;
+  }
+}

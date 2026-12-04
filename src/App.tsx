@@ -35,6 +35,8 @@ import '@/styles/app.css'
 /* 冷色雕版主题：先换色（变量覆盖），再换形状与排印。顺序不能反。 */
 import '@/styles/theme-cool-paper.css'
 import '@/styles/cool-paper-ui.css'
+/* 视觉校正层：字体对比度 / 纸的颗粒 / 标题尺度 / 页边雕版 / 顶栏降噪 */
+import '@/styles/visual-refine.css'
 
 export default function App() {
   const articles = useArticles()

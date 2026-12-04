@@ -45,7 +45,6 @@ import type {
 import { getSentencesByParagraph } from '@/lib/article'
 import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { tokenizeWords } from '@/lib/tokenize'
-import { PlateMap } from '@/features/cover/PlateMap'
 import { PdfDocumentProvider, PdfFigure, PdfPageFigures } from './PdfPageFigure'
 
 /**
@@ -143,10 +142,12 @@ export function Reader({
 
   return (
     <PdfDocumentProvider key={article.id} fileId={article.pdf?.fileId}>
-    <div className="read">
-      {/* 右侧页边的雕版水印：撑住留白，不进正文列（设计稿 3 / 4 节） */}
+    <div className="read" data-mode={mode}>
+      {/* 右侧页边的雕版水印：撑住留白，不进正文列（设计稿 3 / 4 节）
+          用真雕版（public/plate-map.jpg）而不是矢量线稿：矢量在 9% 下只剩几条线，
+          读起来像「图没加载出来」。 */}
       <div className="read__plate" aria-hidden="true">
-        <PlateMap plate="PLATE II" caption="READING CHART" />
+        <img src="/plate-map.jpg" alt="" />
       </div>
       <div className="read__inner">
         <p className="read__kicker">
@@ -170,6 +171,14 @@ export function Reader({
             {article.license}
           </span>
         </p>
+
+        {/* 模式提示：让「学习模式能点什么」这件事看得见 */}
+        {mode === 'study' && (
+          <p className="read__hint">
+            <i aria-hidden="true" />
+            学习模式 · 点词查义，点句子看长句结构与成分
+          </p>
+        )}
 
         {/* 段落难度刻度带（记忆点）：12 根刻线，纯线不填充 */}
         {gauge.length > 1 && (

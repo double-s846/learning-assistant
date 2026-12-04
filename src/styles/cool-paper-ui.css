@@ -237,6 +237,9 @@
 /* ------------------------------------------------------------ 阅读区 */
 .read {
   padding: 40px 48px 120px;
+  /* 只裁横向（页边雕版要出血），纵向必须能滚 —— 否则长文看不下去 */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .read__inner {
@@ -1225,6 +1228,58 @@
 
 .checkin__head {
   margin-bottom: 8px;
+}
+
+/* ------------------------------------------------------------ 双模式的可见差异 */
+/* 问题：模式切换以前只改「能不能点」，视觉上几乎没有变化，用户会以为开关坏了。
+   现在两件事一起做：可点的地方要有可点的样子（光标 + 悬停淡底 + 提示语），
+   流畅模式则把这些学习痕迹全部收掉。 */
+.read[data-mode='flow'] .para__note {
+  display: none;
+}
+
+.read[data-mode='flow'] .read__plate {
+  opacity: 0.04;
+}
+
+.read[data-mode='flow'] .sent {
+  cursor: auto;
+}
+
+.read[data-mode='study'] .sent {
+  cursor: pointer;
+}
+
+.read[data-mode='study'] .sent:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* 模式提示：只在学习模式出现，一行小字，不抢戏 */
+.read__hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 26px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+.read__hint i {
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+/* 模式开关：非当前态压淡，当前态才有青色下划线 —— 让「切没切」肉眼可判 */
+.seg button {
+  opacity: 0.5;
+}
+
+.seg button[aria-pressed='true'] {
+  opacity: 1;
 }
 
 /* ------------------------------------------------------------ 滚动条 */
