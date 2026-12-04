@@ -59,6 +59,16 @@
   opacity: 0.78;
 }
 
+/* ------------------------------------------------------------ 0c · 封面渐变（B 案） */
+/* 只换 `.cover` 的 background 两层叠：右上一道 10% 青晕 + 104° 左暖右冷。
+   版式、雕版图、两块洗色、页脚全部不动；暗色主题不加这份渐变。 */
+[data-theme='light'] .cover {
+  background:
+    radial-gradient(760px 560px at 92% 12%, rgba(43, 109, 134, 0.1), rgba(43, 109, 134, 0) 66%),
+    radial-gradient(900px 620px at 6% 22%, rgba(246, 240, 219, 0.75), rgba(246, 240, 219, 0) 68%),
+    linear-gradient(104deg, #f6f2e2 0%, #f0f2e6 32%, #e7efee 64%, #dde9e7 100%);
+}
+
 /* ------------------------------------------------------------ 0b · 刻度带 */
 /* 视觉稿的刻度带是「一排高矮不一的刻线」，中线穿透、上下都有齿。
    这里只调尺寸与对齐，不改 buildGauge 的 12 根刻线与行内高度。 */
@@ -272,12 +282,11 @@
 }
 
 [data-theme='dark'] .pl-grid {
-  opacity: 0.1;
+  opacity: 0.17;
 }
 
 [data-theme='dark'] .pl-haze,
-[data-theme='dark'] .pl-blocks,
-[data-theme='dark'] .pl-side {
+[data-theme='dark'] .pl-blocks {
   display: none;
 }
 
@@ -564,6 +573,38 @@
   color: color-mix(in srgb, var(--ink) 36%, transparent);
 }
 
+/* 夜读：同一列、同一节奏，只换材质 —— 墨玻璃面板 + 发光的折线 */
+/* 浅色靠「纸压线」，暗色靠「线发光」；三块的位置与尺寸完全不动，保证两版同构。 */
+[data-theme='dark'] .pl-chart,
+[data-theme='dark'] .pl-term,
+[data-theme='dark'] .pl-note {
+  background: linear-gradient(
+    160deg,
+    rgba(214, 232, 230, 0.085),
+    rgba(214, 232, 230, 0.028)
+  );
+  border: 1px solid rgba(214, 232, 230, 0.2);
+  box-shadow: inset 0 1px 0 rgba(214, 232, 230, 0.1);
+}
+
+[data-theme='dark'] .pl-chart__line {
+  stroke: #86c8d8;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 8px rgba(105, 176, 194, 0.7));
+}
+
+[data-theme='dark'] .pl-chart__mark {
+  stroke: rgba(201, 161, 91, 0.5);
+}
+
+[data-theme='dark'] .pl-chart__meta span:last-child {
+  color: #c9a15b;
+}
+
+[data-theme='dark'] .pl-term__ctx i {
+  background: rgba(105, 176, 194, 0.7);
+}
+
 /* ------------------------------------------------------------ 7 · 欧洲铜版图 */
 /* 复用已有的 .read__plate 容器（不改 JSX 层级），只换图源与叠法：
    放大到 520px 宽、multiply 融纸、左缘长遮罩，浓度 0.52。 */
@@ -584,7 +625,7 @@
 }
 
 [data-theme='dark'] .read__plate {
-  opacity: 0.1;
+  opacity: 0.16;
   mix-blend-mode: screen;
 }
 

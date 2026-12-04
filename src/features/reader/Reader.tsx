@@ -43,6 +43,11 @@ import type {
   WordHit,
 } from '@/types'
 import { getSentencesByParagraph } from '@/lib/article'
+/**
+ * 右侧页边的装饰层开关。关闭原因见下面 <PageLayers /> 处的注释：
+ * 它展示的是写死的示例内容，会和真实查词卡抢占同一块页边，演示时容易误导。
+ */
+const SHOW_PAGE_LAYERS = false
 import { analyzeDifficulty, buildGauge } from '@/lib/difficulty'
 import { canSkipSentence } from '@/lib/stuck'
 import { tokenizeWords } from '@/lib/tokenize'
@@ -158,7 +163,15 @@ export function Reader({
       <div className="read__plate" aria-hidden="true">
         <img src="/plate-europe.jpg" alt="" />
       </div>
-      <PageLayers />
+      {/*
+        页边装饰层（另一个窗口做的示意图复刻）：内容是**写死的**（固定显示 attenuate、
+        固定折线点位），而右侧页边已经被真实的查词卡栈占用 —— 两者重叠，并且会让观众
+        以为「attenuate 是刚查的」。演示不能用写死的内容，所以先关掉。
+
+        保留代码与样式（magazine-layers.css 里的封面渐变、暗色材质、刻度带微调仍然生效），
+        想再看效果把这行改成 <PageLayers /> 即可。
+      */}
+      {SHOW_PAGE_LAYERS && <PageLayers />}
       <div className="read__inner">
         <p className="read__kicker">
           {article.source}

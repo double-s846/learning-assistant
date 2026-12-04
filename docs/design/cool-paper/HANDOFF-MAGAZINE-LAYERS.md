@@ -30,6 +30,10 @@
 
 1. **纸**：四层 background 叠在 `.read` 上
    `radial 84% 10% 浅蓝雾` / `radial 96% 86% 淡蓝` / `radial 8% 4% 白高光` / `linear 166deg #F6F3E7 → #F2EFE3 → #EAEBE3`。
+
+> 封面另加了一版「B 案渐变」（用户选定），同样在 `magazine-layers.css` 的 `[data-theme='light'] .cover`：
+> 右上一道 10% 青晕 + `104deg` 从左暖白 `#EAF2EE` 到右侧浅青 `#DDE9E7`。
+> 只换 background 两层叠，版式 / 雕版图 / 两块洗色 / 页脚都没动；暗色主题不加这份渐变。
 2. **网格**：`.pl-grid`，78px 竖线（ink 30%）+ 78px 横线（ink 18%），整层 opacity .24，
    径向遮罩「上清下化」，不盖住正文。
 3. **浅蓝薄雾**：`.pl-haze`，右 0 起 560px 宽，左缘 0→60% 渐显。
