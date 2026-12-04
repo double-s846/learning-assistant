@@ -49,9 +49,13 @@ export function WordPopover({ selection, onClose, docked = false, onResult }: Pr
   const [manualGloss, setManualGloss] = useState('')
   const [lookupAttempt, setLookupAttempt] = useState(0)
   const boxRef = useRef<HTMLDivElement>(null)
-  /** 用 ref 持有回调，避免父级每次渲染都触发重新查词 */
+  /** 用 ref 持有回调，避免父级每次渲染都触发重新查词。
+      注意：ref 只能在 effect / 事件里写，渲染期间写 ref 会被 React 判为不安全
+      （并发渲染下可能读到上一轮的值）。 */
   const onResultRef = useRef(onResult)
-  onResultRef.current = onResult
+  useEffect(() => {
+    onResultRef.current = onResult
+  }, [onResult])
 
   // 每次换词重新查。组件由父级用 key 强制重建，因此这里只负责「查」，
   // 不需要在 effect 里手动重置一堆 state（那会触发级联渲染）。
@@ -68,7 +72,7 @@ export function WordPopover({ selection, onClose, docked = false, onResult }: Pr
     return () => {
       cancelled = true
     }
-  }, [selection.word, selection.sentence, lookupAttempt])
+  }, [selection, selection.word, selection.sentence, lookupAttempt])
 
   // 点外面 / Esc 关闭。停靠形态下「点外面不关」——否则没法并排对照好几个词。
   useEffect(() => {

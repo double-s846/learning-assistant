@@ -16,7 +16,6 @@
  * ============================================================================
  */
 
-import type { DictResult } from '@/types'
 import type { GaugeTick } from '@/lib/difficulty'
 
 /** 页边 LOOK UP 卡要的最小字段：够显示一个词的身份与释义 */
@@ -60,18 +59,9 @@ function buildChart(gauge: GaugeTick[]) {
   return { points, hardest, hardestX: 8 + hardest * 22, hardestParagraph: gauge[hardest].paragraph }
 }
 
-/** DictResult → 页边卡的显示字段（source 的中文名在调用方已经映射好） */
-export function toMarginWord(result: DictResult, sourceZh: string): MarginWord {
-  return {
-    word: result.word,
-    phonetic: result.phonetic,
-    pos: result.pos,
-    glossZh: result.glossZh,
-    glossContextZh: result.glossContextZh,
-    sourceZh,
-    loading: false,
-  }
-}
+/* 注：这里原本还导出过一个 toMarginWord()，用于把查词结果转成页边卡的字段。
+   实际没有调用方（App 直接组对象），而且「组件文件里导出函数」会破坏 Fast Refresh，
+   所以删掉了。将来真需要就放到单独的模块里。 */
 
 export function PageLayers({ gauge, word, parse }: Props) {
   const chart = gauge && gauge.length > 0 ? buildChart(gauge) : null
