@@ -112,9 +112,15 @@ export function ReviewPanel({ entries, settings, onClose }: Props) {
                     <span className="review-card__front">
                       <small>先回想释义</small>
                       <strong>{current.word}</strong>
+                      <em className="review-card__hint">点击卡片揭晓</em>
                     </span>
                   )}
                 </button>
+
+                {/* 没翻开时说明「为什么评分按钮是灰的」，避免用户以为坏了 */}
+                {revealedId !== current.id && (
+                  <p className="review-hint">想起意思了吗？点上面的卡片看答案，再评分。</p>
+                )}
 
                 <div className="review-grades" role="group" aria-label="为这张卡评分">
                   {GRADES.map((grade) => (

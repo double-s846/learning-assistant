@@ -1449,6 +1449,37 @@
   }
 }
 
+/* ------------------------------------------------------------ 复习卡片 */
+/* 「先回忆、再揭晓」这件事靠界面说清楚：卡片要看起来能点，灰着的评分按钮要有解释 */
+.review-card {
+  cursor: pointer;
+}
+
+.review-card:not(.review-card--revealed):hover {
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.review-card__hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+.review-card:hover .review-card__hint {
+  color: var(--accent);
+}
+
+.review-hint {
+  margin: 8px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
 /* ------------------------------------------------------------ 滚动条 */
 *::-webkit-scrollbar {
   width: 8px;

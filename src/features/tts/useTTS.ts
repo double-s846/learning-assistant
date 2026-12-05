@@ -218,6 +218,13 @@ export function useTTS({ rate, voiceName }: UseTTSOptions): UseTTSResult {
             : `朗读失败：${reason}`,
         )
       }
+      /**
+       * 关键守卫：只有当"这句仍然是当前句"时才清理状态。
+       * 换句（skip）的时序是 —— 先把 speakingRef 指向新句，再 cancel()，
+       * 于是旧句的 canceled 回调会在此刻触发；不加这个判断就会把新句的状态清掉，
+       * 表现为「按 → 之后当前句高亮消失、状态变回未朗读」。
+       */
+      if (speakingRef.current !== sentence.id) return
       speakingRef.current = null
       setActiveSentenceId(null)
       setStatus('idle')
@@ -246,11 +253,13 @@ export function useTTS({ rate, voiceName }: UseTTSOptions): UseTTSResult {
       )
     }, estimatedMs)
 
-    // 关键：cancel() 之后延后一个宏任务再 speak，避开 Chrome 的竞态
+    // 关键：cancel() 之后延后一个宏任务再 speak，避开 Chrome 的竞态。
+    // 60ms 在部分引擎上偏短（前一次的 cancel 会把新的 speak 一起吞掉，表现为"按了没反应"），
+    // 提到 120ms；这里已经用 speakingRef 做过期校验，稍长的延迟不会引入错乱。
     window.setTimeout(() => {
       if (speakingRef.current !== sentence.id) return
       synth.speak(utterance)
-    }, 60)
+    }, 120)
   }
 
   function play(article: Article, fromSentenceId?: string) {
@@ -283,9 +292,24 @@ export function useTTS({ rate, voiceName }: UseTTSOptions): UseTTSResult {
 
   function skip(delta: number) {
     if (!supported) return
-    const nextId = neighborSentenceId(sentencesRef.current, speakingRef.current, delta)
-    const next = nextId ? sentencesRef.current.find((s) => s.id === nextId) : undefined
-    if (next && next.id !== speakingRef.current) speakSentence(next)
+    const list = sentencesRef.current
+    if (list.length === 0) return
+
+    // 还没开始读：→ 从第一句开始；← 没有"上一句"可退，停在原地
+    if (!speakingRef.current) {
+      const first = list[0]
+      if (first && delta > 0) speakSentence(first)
+      return
+    }
+
+    const nextId = neighborSentenceId(list, speakingRef.current, delta)
+    const next = nextId ? list.find((s) => s.id === nextId) : undefined
+    if (!next || next.id === speakingRef.current) return
+
+    // 先注销当前句，让它的 onend / onerror 回调失效，再念新句 —— 否则旧句的
+    // canceled 回调会在新句开始后被触发，把状态清成"未朗读"。
+    speakingRef.current = null
+    speakSentence(next)
   }
 
   /**
