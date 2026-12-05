@@ -275,12 +275,12 @@ learning-assistant/
 | 设计参考图 `docs/design/cool-paper/refs/*.jpg` | 团队用 AI 设计工具生成的效果稿 | 团队所有 |
 | 项目源代码 | 团队开发 | MIT（见 [LICENSE](LICENSE)） |
 
-> **关于 `plate-map.jpg`**：这是一张 18 世纪航海图的网络转载版本，来源为小红书，**未能追溯到原始出版方**。
-> 本项目仅在**非商业的课程比赛演示**中使用它作为装饰底纹，不做二次分发，也不作为产品素材。
-> 如果这个项目要对外发布，应当替换为公有领域（Public Domain）的历史地图扫描件
-> （例如 David Rumsey Map Collection 的 CC BY-NC 素材，或 Wikimedia Commons 的 PD-old 图）。
-> 团队已经理解这处不严谨，并在代码里保留了纯 SVG 的等位实现（`src/features/cover/PlateMap.tsx`），
-> 替换成本很低。
+> **关于 4 张装饰位图**（`plate-map.jpg`、`plate-europe.jpg`、`read-texture-a.jpg`、`read-texture-b.jpg`）：
+> 均来自小红书帖子（作者注明可免费取用），原始出版方未能追溯，**我们未取得书面授权**。
+> 它们只作装饰底纹，**不参与任何数据处理**；仅用于本次非商业课程比赛演示，不做二次分发。
+> 若项目对外发布，将替换为公有领域或 CC0 素材——仓库内保留了纯 SVG 的等位实现
+> （`src/features/cover/PlateMap.tsx`），替换成本很低。
+> 详细的设计流程与素材使用说明见 [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md) §4.1。
 
 > 用户自行导入的文章，版权归原作者所有；本项目仅提供本地阅读与笔记工具，不存储、不分发用户导入的内容。
 > 界面上每篇文章都会显示其授权字段，导入时该字段为必填项。

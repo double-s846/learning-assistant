@@ -75,17 +75,38 @@ npm ls --all --json | node -e "..."  # 读取各包 license 字段
 | 站点图标 favicon.svg | 团队绘制 | MIT（随项目） | `public/favicon.svg` |
 | 界面字体 | 使用系统字体栈（Georgia / Palatino / 宋体 / 思源系） | — | `src/styles/global.css` |
 | PDF 文本提取所需标准字体与字符映射 | PDF.js 自带资源，仅在文档需要时加载 | BSD 3-Clause / SIL OFL 1.1 / Apache-2.0（各文件保留上游许可） | `pdfjs-dist/standard_fonts`、`pdfjs-dist/cmaps` |
-| 雕版海图底纹 `plate-map.jpg` | **网络图片素材（小红书转载），原始出版方未能追溯** | **未经正式授权，仅限本次非商业课程比赛演示**；对外发布前须替换为公有领域素材 | `public/plate-map.jpg` |
+| 雕版海图底纹 `plate-map.jpg` | 网络图片素材（小红书帖子，作者注明可免费取用）；原始出版方未能追溯 | **未取得书面授权**；仅限本次非商业课程比赛演示，不做二次分发 | `public/plate-map.jpg` |
+| 正文右侧雕版 `plate-europe.jpg` | 同上（小红书帖子，作者注明可免费取用，原帖未留存） | 同上 | `public/plate-europe.jpg` |
+| 夜读纸纹 `read-texture-a.jpg`、`read-texture-b.jpg` | 同上 | 同上 | `public/read-texture-*.jpg` |
 | 设计效果稿 `design/cool-paper/refs/*.jpg` | 团队用 AI 设计工具生成 | 团队所有 | `docs/design/cool-paper/refs/` |
 | 赛事通知截图 `requirements/*.jpg` | 主办方「山软智库」公众号推文 | 仅作任务说明留档，未再分发 | `docs/requirements/` |
 
 界面不加载网络字体；PDF 专用字体资源不作为界面字体使用。
 
-> **一处已知的不严谨（如实记录）**：`plate-map.jpg` 是 18 世纪航海图的网络转载版本，
-> 团队无法追溯到原始出版方与许可条款。它在产品里只作装饰底纹（浅色 9% / 夜读 13% 不透明度），
-> 不参与任何数据处理，也不做二次分发。同一位置的纯 SVG 实现
-> `src/features/cover/PlateMap.tsx` 保留在仓库中，可零成本替换。
-> 若本项目后续对外发布，必须先完成这一步替换。
+> **一处已知的不严谨（如实记录）**：`plate-map.jpg`、`plate-europe.jpg`、`read-texture-a.jpg`、
+> `read-texture-b.jpg` 四张位图来自小红书帖子（作者注明可免费取用），团队**无法追溯到原始出版方与书面许可**。
+> 它们在产品里只作装饰底纹（不透明度 5%–13%），不参与任何数据处理，也不做二次分发。
+> 同一位置的纯 SVG 实现 `src/features/cover/PlateMap.tsx` 保留在仓库中，可零成本替换。
+> **若本项目后续对外发布，必须先完成这一步替换。**
+
+## 4.1 界面设计流程与素材使用说明
+
+本项目界面经过如下迭代，期间使用过若干网络图片作为**视觉参考**：
+
+1. 用 AI 生成页面初稿 → 视觉方向不理想；
+2. 从小红书找到 3–4 张风格适配的帖子素材（作者注明可免费取用），**仅作参考**；
+3. **团队自行拼贴、仿照其设计语言重画**效果图，未直接使用原图文件，**原帖与截图均未留存**；
+4. 在效果图基础上迭代出三个版本（见 `docs/design/cool-paper/`），再按图实现代码。
+
+**当前仓库中实际保留的位图**只有 4 张雕版/纸纹底纹（`plate-map.jpg`、`plate-europe.jpg`、
+`read-texture-a.jpg`、`read-texture-b.jpg`），它们：
+
+- 只作装饰底纹，**不参与任何数据处理**，与功能逻辑无关；
+- 未取得书面授权，**仅用于本次非商业课程比赛演示，不做二次分发**；
+- 若项目对外发布，将替换为公有领域或 CC0 素材。仓库内同时保留了纯 SVG 的等位实现
+  （`src/features/cover/PlateMap.tsx`），可零成本替换。
+
+---
 
 ## 5. 本项目自身的许可
 
