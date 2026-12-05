@@ -169,7 +169,7 @@ analyzeSentence(text, { sentenceId })
 | 有道/百度接口未真正实现 | 二者都需要签名，签名密钥**不能放在前端**（`VITE_` 变量会被打进 bundle 公开）。要支持必须在赛题范围外引入服务端代理 | 保留 `fromPaidApi()` 钩子与 `.env.example` 声明 |
 | URL 自动抓取未实现 | 跨域限制 + 外刊付费墙 | 赛后可选：自建代理或浏览器插件 |
 | 查词按**单词**粒度，不是划词短语 | 短语查询需要分词/短语词典，超出范围 | 可在模块 B 扩展"选中短语 → 整句翻译" |
-| 无自动化测试 | ~~已解决~~ | 现有 44 例，见 §9 |
+| 无自动化测试 | ~~已解决~~ | 现有 130 例，见 §9 |
 | TTS 音色跨设备不通用 | 音色列表由浏览器/系统提供 | 只存 `ttsVoice` 名称，取不到时回落到默认音色 |
 | **分层倒挂**：`lib/article.ts` 依赖 `features/library/pdf-pages` | PDF 导入由模块 C 引入，切片工具放在了 feature 目录，`lib` 反过来 import 了它 | 应把 `pdf-pages.ts` 下沉到 `lib/`；时间成本 > 收益，暂记为技术债 |
 | **备份接口改为异步**：`exportSnapshot` / `importSnapshot` / `clearAll` 返回 Promise | PDF 原文件存在 IndexedDB，导出/导入要读写 Blob，无法同步完成 | 所有调用方必须 `await`，新增调用点时注意 |
