@@ -153,7 +153,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 先读这两个文件，20 分钟能读懂：
 
 1. `src/features/parse/README.md` —— 规则怎么判定、已知局限、可扩展点；
-2. `docs/ARCHITECTURE.md` 第 6 节 —— 五条"非显然判定"为什么必须那么写。
+2. `docs/02-架构设计.md` 第 6 节 —— 五条"非显然判定"为什么必须那么写。
 
 ## 交付清单（按价值排序，至少完成前 3 项）
 
@@ -188,7 +188,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 待做：**模块 E（TTS 朗读跟读）** + 集成 + 演示视频。
 
 > 注：E 暂由负责人承担（工作量小、且要改 `App.tsx` 的 `decorations` 装配）。
-> 如需换人，改 `docs/TEAM.md` 成员表那一行即可。
+> 如需换人，改 `docs/03-技术决策与协作规范.md` 成员表那一行即可。
 
 ---
 
@@ -201,7 +201,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 | `npm run lint` 报 `set-state-in-effect` | 在 `useEffect` 里同步 `setState` | 改成 `useMemo` 派生，或用 `key` 强制重建组件 |
 | 改了数据但界面不刷新 | 直接读了 storage，没走 hook | 用 `useVocab()` / `useArticles()` |
 | 类型报错在 `Reader.tsx` | 分支从旧 main 拉的 | 删分支从 `origin/main` 重拉 |
-| 不确定某个文件归谁 | 看 `docs/CONTRIBUTION.md` 的目录归属表 | 不确定就在群里问，别猜 |
+| 不确定某个文件归谁 | 看 `docs/04-成员贡献.md` 的目录归属表 | 不确定就在群里问，别猜 |
 
 ## 每周节奏（对齐三条红线）
 
@@ -210,4 +210,4 @@ npm run lint && npm run typecheck && npm test && npm run build
 - **11/26**：全部合进 main；
 - **11/29**：功能冻结，只修 bug。
 
-细节见 `docs/TEAM.md` §5。
+细节见 `docs/03-技术决策与协作规范.md` §5。

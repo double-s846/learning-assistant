@@ -271,7 +271,7 @@ learning-assistant/
 | 示例文章《Why Cities Are Planting More Trees…》 | 团队原创 | CC BY 4.0 |
 | 示例文章《The Fox and the Grapes》 | Aesop's Fables, trans. George Fyler Townsend (1867) | Public Domain |
 | 内置离线词表 `glossary/core.json` | 团队整理编写 | CC BY 4.0 |
-| 封面与页边的雕版海图 `public/plate-map.jpg` | 网络图片素材（小红书），见下方说明 | **仅用于本次比赛演示** |
+| 封面雕版海图 `public/plate-map.jpg`、页边雕版 `public/plate-europe.jpg` | 网络图片素材（小红书），见下方说明 | **仅用于本次比赛演示** |
 | 设计参考图 `docs/design/cool-paper/refs/*.jpg` | 团队用 AI 设计工具生成的效果稿 | 团队所有 |
 | 项目源代码 | 团队开发 | MIT（见 [LICENSE](LICENSE)） |
 
@@ -280,7 +280,7 @@ learning-assistant/
 > 它们只作装饰底纹，**不参与任何数据处理**；仅用于本次非商业课程比赛演示，不做二次分发。
 > 若项目对外发布，将替换为公有领域或 CC0 素材——仓库内保留了纯 SVG 的等位实现
 > （`src/features/cover/PlateMap.tsx`），替换成本很低。
-> 详细的设计流程与素材使用说明见 [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md) §4.1。
+> 详细的设计流程与素材使用说明见 [docs/06-第三方素材与许可.md](docs/06-第三方素材与许可.md) §4.1。
 
 > 用户自行导入的文章，版权归原作者所有；本项目仅提供本地阅读与笔记工具，不存储、不分发用户导入的内容。
 > 界面上每篇文章都会显示其授权字段，导入时该字段为必填项。
@@ -289,7 +289,7 @@ learning-assistant/
 
 ## 第三方依赖与许可证
 
-完整清单（含每个依赖的许可证类型与用途）见 **[docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md)**。摘要：
+完整清单（含每个依赖的许可证类型与用途）见 **[docs/06-第三方素材与许可.md](docs/06-第三方素材与许可.md)**。摘要：
 
 | 依赖 | 版本 | 许可证 | 用途 |
 |---|---|---|---|
@@ -310,7 +310,7 @@ learning-assistant/
 
 ## AI 使用声明
 
-本项目**明确使用 AI 辅助开发**，并按赛题要求逐条记录在 **[docs/AI_USAGE.md](docs/AI_USAGE.md)**，其中包括：
+本项目**明确使用 AI 辅助开发**，并按赛题要求逐条记录在 **[docs/05-AI使用记录.md](docs/05-AI使用记录.md)**，其中包括：
 
 - 使用了哪些 AI 工具、在哪些环节使用；
 - 每个由 AI 生成或改写的文件（文件头有 `AI-assisted` 标记）；
@@ -323,8 +323,8 @@ learning-assistant/
 
 ## 团队分工
 
-详细分工、协作约定、提交规范见 **[docs/TEAM.md](docs/TEAM.md)**；
-每个提交归属哪个成员、哪个目录，以及如何用三条命令复核，见 **[docs/CONTRIBUTION.md](docs/CONTRIBUTION.md)**；
+详细分工、协作约定、提交规范见 **[docs/03-技术决策与协作规范.md](docs/03-技术决策与协作规范.md)**；
+每个提交归属哪个成员、哪个目录，以及如何用三条命令复核，见 **[docs/04-成员贡献.md](docs/04-成员贡献.md)**；
 每人的交付清单与开工步骤见 **[docs/ONBOARDING.md](docs/ONBOARDING.md)**。
 
 | 排名 | 成员 | GitHub | 个人分支 | 负责模块 |
@@ -334,7 +334,7 @@ learning-assistant/
 | 3 | zouyujing | [@zouyujing20070207](https://github.com/zouyujing20070207) | `dev/zouyujing20070207-d` | **模块 D** 长句解析增强（正文内联标注/接触从句/缓存/可选 LLM） |
 | 4 | Selena | [@Selena14111](https://github.com/Selena14111) | `dev/Selena14111-b` | **模块 B** 查词与生词本（搜索/筛选/标签/CSV 导出） |
 
-> 提交数与文件数见 [docs/CONTRIBUTION.md](docs/CONTRIBUTION.md)，可自行用 `git log --format='%ae'` 复核。
+> 提交数与文件数见 [docs/04-成员贡献.md](docs/04-成员贡献.md)，可自行用 `git log --format='%ae'` 复核。
 
 **协作方式**：一人一分支 → 开 PR → 以 **Merge commit** 合入 `main`（不用 Squash，否则提交粒度被压平、分工统计失真）。
 PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)）。
@@ -349,7 +349,7 @@ PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.githu
 3. **不重复切文本**：句子 / 单词列表一律来自 `src/lib/tokenize.ts`。
 4. **提交粒度**：一个功能点一个 commit，格式 `feat(模块): 说明` / `fix(模块): 说明` / `docs: 说明`。
 5. **提交前自查**：`npm run lint && npm run typecheck && npm run build` 三条都过。
-6. **AI 记录随手写**：用了 AI 就在当次往 `docs/AI_USAGE.md` 加一行。
+6. **AI 记录随手写**：用了 AI 就在当次往 `docs/05-AI使用记录.md` 加一行。
 
 ---
 
@@ -364,7 +364,7 @@ PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.githu
 - [x] PDF 论文图文导入（模块 C 附带）
 - [x] **TTS 逐句朗读与高亮跟读**（模块 E）：原生语音合成 + 自动滚动 + 语速控制 + 自检诊断
 - [x] **生词本强化**（模块 B，Selena14111）：搜索 / 按文章·盒子·标签筛选 / 批量删除 / CSV 导出
-- [x] 演示视频脚本（`docs/DEMO.md`）
+- [x] 演示视频脚本（`docs/09-演示脚本.md`）
 - [ ] storage / dict 的测试（需先补 localStorage 与 fetch 的打桩）
 - [ ] 演示视频成品与 README 视频链接
 

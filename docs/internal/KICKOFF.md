@@ -64,7 +64,7 @@
   ④ 解析结果缓存
   ⑤ 可选 LLM 增强（配了 VITE_LLM_* 才走，失败必须静默回落规则层）
 · 红线：解析不出来就显示「未能切分」，不许编造结构；不改 Reader.tsx / App.tsx；不引入 NLP 库
-· 第一步：读 src/features/parse/README.md 与 docs/ARCHITECTURE.md 第 6 节
+· 第一步：读 src/features/parse/README.md 与 docs/02-架构设计.md 第 6 节
   第一个提交：feat(parse): 正文内联标注 ClauseMarks
 
 【模块 E · 朗读跟读】double-s846 → dev/double-s846
@@ -91,7 +91,7 @@
 八、两条纪律（直接关系到最后算分）
 1) 小步提交，一个功能一个 commit，格式 feat(模块): 说明。
    最后一次性大提交 = 无法证明分工 = 白干
-2) 用了 AI 就当场记一行到 docs/AI_USAGE.md，写清"AI 生成了什么、你改了什么、为什么改"。
+2) 用了 AI 就当场记一行到 docs/05-AI使用记录.md，写清"AI 生成了什么、你改了什么、为什么改"。
    这一项占 20 分，最后一周补不出来
 
 九、一条协作约定
