@@ -662,9 +662,10 @@
   bottom: -180px;
   width: 1100px;
   height: 900px;
-  background-image: url('/read-texture-a.jpg');
+  /* 原为背景位图，改为纯 CSS 径向渐变（不依赖任何图片文件） */
+  background-image: radial-gradient(60% 55% at 72% 68%, #16242b 0%, transparent 72%);
   opacity: 0.5;
-  filter: blur(2.6px) grayscale(0.35) brightness(0.3) contrast(1.6);
+  filter: blur(2.6px);
   -webkit-mask-image: linear-gradient(95deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.45) 56%, #000 100%);
   mask-image: linear-gradient(95deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.45) 56%, #000 100%);
 }
@@ -674,9 +675,10 @@
   bottom: -260px;
   width: 900px;
   height: 760px;
-  background-image: url('/read-texture-b.jpg');
+  /* 原为背景位图，改为纯 CSS 径向渐变 */
+  background-image: radial-gradient(58% 52% at 50% 66%, #12202a 0%, transparent 70%);
   opacity: 0.28;
-  filter: blur(3.6px) grayscale(0.5) brightness(0.2) contrast(1.7);
+  filter: blur(3.6px);
   -webkit-mask-image: radial-gradient(90% 80% at 50% 60%, #000 20%, transparent 74%);
   mask-image: radial-gradient(90% 80% at 50% 60%, #000 20%, transparent 74%);
 }

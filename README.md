@@ -275,7 +275,7 @@ learning-assistant/
 | 设计参考图 `docs/design/cool-paper/refs/*.jpg` | 团队用 AI 设计工具生成的效果稿 | 团队所有 |
 | 项目源代码 | 团队开发 | MIT（见 [LICENSE](LICENSE)） |
 
-> **关于 4 张装饰位图**（`plate-map.jpg`、`plate-europe.jpg`、`read-texture-a.jpg`、`read-texture-b.jpg`）：
+> **关于 2 张装饰位图**（`plate-map.jpg`、`plate-europe.jpg`）：
 > 均来自小红书帖子（作者注明可免费取用），原始出版方未能追溯，**我们未取得书面授权**。
 > 它们只作装饰底纹，**不参与任何数据处理**；仅用于本次非商业课程比赛演示，不做二次分发。
 > 若项目对外发布，将替换为公有领域或 CC0 素材——仓库内保留了纯 SVG 的等位实现
