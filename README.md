@@ -71,7 +71,7 @@ npm run lint       # ESLint 检查
 npm test           # 单元测试（node:test，覆盖切句/切词/词形还原/间隔重复/长句解析）
 ```
 
-**当前测试覆盖**：104 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / export-notes 6 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5 / dict-context-cache 2 / dict-lookup 5），
+**当前测试覆盖**：130 个用例（tokenize 12 / srs 9 / clause 8 / checkin 12 / difficulty 10 / export-notes 6 / parse-enhancements 14 / pdf-text 5 / pdf-figures 6 / pdf-pages 2 / translate 2 / tts-order 6 / qwen 5 / dict-context-cache 2 / dict-lookup 5），
 全部针对"错了也很难在界面上看出来"的纯函数 ——
 切句的缩写与小数边界、字符区间能否精确还原原文、词形还原候选链、SRS 盒子在 0/5 边界的进退、
 日历 key 的本地时区处理、长句解析的从句切分与主干抽取、导出笔记的表格结构与文件名清洗，
@@ -358,7 +358,7 @@ PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.githu
 - [x] 工程地基、数据契约、存储层
 - [x] 阅读器、导入、双模式、进度打勾、设置与备份
 - [x] 查词四级降级、生词卡基础版
-- [x] 单元测试（`npm test`，104 个用例）
+- [x] 单元测试（`npm test`，130 个用例）
 - [x] **长句解析**（模块 D）：离线规则层 + 正文内联标注 + 解析缓存 + 可选 LLM 增强（失败自动回落）
 - [x] 复习队列 + 三档评分 + 日历热力图 + 记忆曲线（模块 C，jz-Gong10）
 - [x] PDF 论文图文导入（模块 C 附带）

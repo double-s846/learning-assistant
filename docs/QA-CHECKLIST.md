@@ -221,7 +221,7 @@ npm run preview
 
 - [ ] `git status` 干净
 - [ ] `npx tsc -b` / `npm run lint` / `npm run build` 全过
-- [ ] `npm test` 全过（当前 **110** 个用例）
+- [ ] `npm test` 全过（当前 **130** 个用例）
 - [ ] README 的测试数字与实际一致
 
 ---

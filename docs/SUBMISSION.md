@@ -97,7 +97,7 @@ zouyujing20070207 接手的是"从能跑到好用"的增强部分。这一点在
 | 导出方式 | `git archive --format=zip HEAD` → 解压到空目录（**只含版本控制里的 91 个文件**，不含 `node_modules`/`dist`/`.env`） |
 | `npm install` | ✅ 通过（含 `pdfjs-dist`） |
 | `npm run build` | ✅ 通过（类型检查 + 打包） |
-| `npm test` | ✅ **98 个用例，0 失败** |
+| `npm test` | ✅ **130 个用例，0 失败** |
 | `npm run dev` | ✅ 打开即见 3 篇示例文章（本轮由人工在浏览器验证） |
 | 备注 | 干净目录里 `npm install` 后能直接构建与跑测试，说明**没有漏提交任何必需文件**（`.gitignore` 没有误伤源码） |
 

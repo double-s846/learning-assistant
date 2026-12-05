@@ -180,7 +180,7 @@ analyzeSentence(text, { sentenceId })
 
 ## 9. 测试策略
 
-已落地 **64 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
+已落地 **130 个用例**，运行方式 `npm test`（Node 内置 `node:test` + 原生 TypeScript 类型擦除，
 **不引入任何测试框架**）：
 
 | 测试文件 | 用例数 | 覆盖 |
