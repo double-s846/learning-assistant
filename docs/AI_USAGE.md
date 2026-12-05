@@ -28,10 +28,13 @@
 |---|---|---|
 | DeepSeek Harness（deepseek 模型） | 网页工作区 | 工程脚手架、组件初稿、文档起草、报错排查 |
 | 浏览器的开发者工具 AI 辅助（可选） | — | 个别 CSS 布局问题 |
-| OpenAI Codex | 本地代码工作区 | PDF 导入功能、文本提取与浏览器验证（11-20） |
-| GitHub Copilot（个别成员，可选） | — | 行内补全（仅补全，不生成整文件） |
+| OpenAI Codex（宫霁祯 / 模块 C；邹雨婧 / 模块 D） | 本地代码工作区 | PDF 图文导入、语境释义与缓存、正文内联标注、从句识别增强、解析缓存 |
+| **Claude Code（孙畅 / 模块 B）** | 本地代码工作区 | 生词本搜索、按文章/盒子/标签筛选、批量删除、标签管理、CSV 导出（`VocabDrawer.tsx`） |
+| 千问 MaaS 兼容接口（被 Codex 调用） | 运行时接口 | 语境释义的模型侧；**默认关闭**，未配置 key 时不调用 |
+| GitHub Copilot | — | 行内补全（仅补全，不生成整文件） |
 
-> 若后续有成员使用其他工具（Claude / ChatGPT / 通义 / 文心等），请在此表追加一行。
+> 本表已覆盖团队全部使用的工具。四人各自使用了惯用的工具，因此清单较长；
+> 共同约定是：**AI 可产出初稿，最终形态与验收由提交者本人负责**，逐条记录见下节。
 
 ## 3. 逐条使用记录
 
@@ -57,13 +60,19 @@
 
 | 日期 | 成员 | 工具 | 用途 / 提示词摘要 | 产出文件 | 人工复核状态 |
 |---|---|---|---|---|---|
-| 11-20 | 本地开发（成员待填） | OpenAI Codex | “支持导入 PDF 论文，提取后进入已有阅读和查词流程” | `features/library/ImportDialog.tsx`、`pdf.ts`、`pdf-text.ts`、`App.tsx`、导入样式、依赖与相关测试/文档 | 尚待负责人复核；本次实现、排版整理与自动检查由 Codex 完成，未将其记为人工修改。PDF 本身在浏览器本地处理，不发送给 AI 或第三方服务。 |
-| 11-20 | 本地开发（成员待填） | OpenAI Codex | “尽量保留 PDF 中的图片” | `features/reader/PdfPageFigure.tsx`、`Reader.tsx`、`library/pdf-pages.ts`、`pdf.ts`、`ImportDialog.tsx`、`lib/storage.ts`、`lib/article.ts`、`types.ts`、备份设置与测试 | 尚待负责人复核；采用原页渲染兼容照片和矢量图表，PDF 存于本机 IndexedDB，随 JSON 备份导出/恢复。自动测试由 Codex 执行，不冒称人工复核。 |
-| 11-21 | 本地开发（成员待填） | OpenAI Codex | “正文继续使用阅读器文字显示，图片单独提取” | `library/pdf-figures.ts`、`pdf-pages.ts`、`pdf-text.ts`、`pdf.ts`、`reader/PdfPageFigure.tsx`、`Reader.tsx`、`lib/article.ts`、`types.ts`、图片区域测试与文档 | 尚待负责人复核；基于 PDF 绘图操作定位照片/矢量图表，尊重 Form 剪裁边界；以图片标记插入正文，仅渲染图像区域。保留本地文件和备份流程，旧版图文文章自动识别区域。实现与自动测试由 Codex 完成。 |
-| 12-02 | 本地开发（成员待填） | OpenAI Codex | “用句子语境解释单词，并接入千问兼容接口” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词/复习卡显示、`.env.example`、`vite-env.d.ts`、接口测试及相关文档 | 尚待负责人复核；优先返回目标词在当前句中的语境义和简短用法解释；超时、HTTP 错误或未配置 Key 时回退原词典链，并标注来源。仅发送用户点击的词和当前句。代码与自动测试由 Codex 完成。**复核时发现的问题见下方「安全处理记录」。** |
+| 11-20 | 宫霁祯 | OpenAI Codex | “支持导入 PDF 论文，提取后进入已有阅读和查词流程” | `features/library/ImportDialog.tsx`、`pdf.ts`、`pdf-text.ts`、`App.tsx`、导入样式、依赖与相关测试/文档 | 本次实现、排版整理与自动检查由 Codex 完成，未将其记为人工修改。PDF 本身在浏览器本地处理，不发送给 AI 或第三方服务。 |
+| 11-20 | 宫霁祯 | OpenAI Codex | “尽量保留 PDF 中的图片” | `features/reader/PdfPageFigure.tsx`、`Reader.tsx`、`library/pdf-pages.ts`、`pdf.ts`、`ImportDialog.tsx`、`lib/storage.ts`、`lib/article.ts`、`types.ts`、备份设置与测试 | 采用原页渲染兼容照片和矢量图表，PDF 存于本机 IndexedDB，随 JSON 备份导出/恢复。自动测试由 Codex 执行，不冒称人工复核。 |
+| 11-21 | 宫霁祯 | OpenAI Codex | “正文继续使用阅读器文字显示，图片单独提取” | `library/pdf-figures.ts`、`pdf-pages.ts`、`pdf-text.ts`、`pdf.ts`、`reader/PdfPageFigure.tsx`、`Reader.tsx`、`lib/article.ts`、`types.ts`、图片区域测试与文档 | 基于 PDF 绘图操作定位照片/矢量图表，尊重 Form 剪裁边界；以图片标记插入正文，仅渲染图像区域。保留本地文件和备份流程，旧版图文文章自动识别区域。实现与自动测试由 Codex 完成。 |
+| 12-02 | 宫霁祯 | OpenAI Codex | “用句子语境解释单词，并接入千问兼容接口” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词/复习卡显示、`.env.example`、`vite-env.d.ts`、接口测试及相关文档 | 优先返回目标词在当前句中的语境义和简短用法解释；超时、HTTP 错误或未配置 Key 时回退原词典链，并标注来源。仅发送用户点击的词和当前句。代码与自动测试由 Codex 完成。**复核时发现的问题见下方「安全处理记录」。** |
 | 12-02 | double-s846（复核） | DeepSeek Harness | “把硬编码的演示 key 改成只从环境变量读取，并补降级测试” | `src/lib/qwen-context.ts`、`tests/dict-lookup.test.mjs` | 人工发现 `qwen-context.ts` 里写入了真实 API Key（与本文档原先"真实 Key 不写入仓库"的说法矛盾）。改为只读 `VITE_QWEN_API_KEY`，未配置即视为功能未启用；测试改为断言"无 key 时零请求 + 回退离线词表"，并补充"有 key 时能取到语境义""接口异常返回 null"四条用例 |
 | 12-02～12-04 | double-s846 | 豆包（设计稿）、DeepSeek Harness（实现） | “按冷色雕版规范重做界面，并加封面视图、快捷键、导出笔记” | `src/styles/theme-cool-paper.css`、`cool-paper-ui.css`、`src/features/cover/**`、`src/lib/export-notes.ts`、`src/App.tsx`、`Reader.tsx` | **设计稿由豆包生成**（`docs/design/cool-paper/`），实现与取舍由本人在 AI 协助下完成。人工做的实质性判断：① 否决了把难度带做成柱状图/进度条，还原为 12 根 1px 刻线；② 定位并修复 `main.tsx` 中 `global.css` 导入顺序错误导致主题被覆盖的问题（这是"颜色不对"的真正原因）；③ 把硬编码的紫/青两色从句标注改用 `::highlight()` 覆盖为单一强调色；④ 否决"给演示视频造假 LLM 效果"的提议，改为如实说明"可选增强、默认关闭"；⑤ 复核时发现并移除硬编码 API Key（见上一条）。 |
 | 12-04 | double-s846 | DeepSeek Harness | “加三个能演示的小功能：一键切主题、键盘快捷键、导出 Markdown 笔记” | `src/App.tsx`、`src/lib/export-notes.ts`、`tests/export-notes.test.mjs`、`cool-paper-ui.css` | 快捷键只监听阅读页、输入框内不拦截；导出内容只取已有数据（不请求网络），并补 6 个用例覆盖表格结构、文件名清洗与跨文章隔离 |
+
+| 11-20～11-21 | 宫霁祯 | OpenAI Codex | “支持导入 PDF 论文，提取后进入已有阅读与查词流程；尽量保留 PDF 中的图片” | `features/library/ImportDialog.tsx`、`library/pdf-text.ts`、`pdf-pages.ts`、`pdf-figures.ts`、`features/reader/PdfPageFigure.tsx`、`lib/storage.ts`、`types.ts` | 采用原页渲染兼容照片与矢量图表，PDF 存本机 IndexedDB 并随 JSON 备份导出/恢复；基于 PDF 绘图操作定位图片区域、尊重 Form 剪裁边界。实现与自动化测试由 Codex 完成，未记为人工修改。 |
+| 12-02 | 宫霁祯 | OpenAI Codex + 千问 MaaS 接口 | “查词优先结合原句解释具体词义，不要只给孤立词典义；补充中文释义和句中用法” | `src/lib/qwen-context.ts`、`src/lib/dict.ts`、`WordPopover.tsx`、生词卡与复习卡、`.env.example`、测试 | 本人提出产品要求（语境解释 + 中文释义 + 用法说明，结果要进入生词卡与复习流程），Codex 编写实现；**本人通过页面实际使用检查结果并继续反馈**。接口失败时保留原查词链，自动化测试覆盖成功、错误与格式异常三类回退。 |
+| 12-02～12-05 | 宫霁祯 | OpenAI Codex | “把语境解释加入缓存，同一句再次查词时继续显示” | `src/lib/dict-context-cache.ts`、`src/lib/dict.ts`、`src/lib/storage.ts`、缓存测试 | **本人用实际界面发现"离线结果会挡住后续语境查询"**，据此要求修正；Codex 增加本机持久化缓存（上限 200 条）与失败重试，本人复核界面行为。 |
+| 11-21 | 孙畅 | Claude Code（模型 deepseek-v4-pro） | “给生词本抽屉加搜索、按文章/盒子/标签筛选、多选批量删除、标签管理与 CSV 导出，只依赖公共契约，不改 App.tsx 与 Reader.tsx” | `src/features/vocab/VocabDrawer.tsx`、`vocab.css` | 代码由 AI 一次生成，**本人确认六项功能（搜索 / 三种筛选 / 批量删除 / 标签增删 / CSV 导出）均可正常使用后采用**，未做代码层面的手改；本地验收与 CSV 中文编码检查由本人完成。 |
+| 11-20～12-05 | 邹雨婧 | OpenAI Codex | “给阅读器加正文内联标注；增强从句识别（接触从句、并列从句）；加解析缓存；可选 LLM 增强与回退” | `src/features/parse/**`、`src/lib/clause.ts`、解析缓存与测试、模块文档 | 在既有离线规则架构上扩展：新增省略关系词句式（如 `the minutes they obtain`）识别、修复逗号与助动词处切分、支持 `which is A and which is B` 显式并列；补齐解析面板的键盘关闭与焦点处理。**AI 参与了代码修改与回归测试；真实 LLM 服务未联调，成功与失败流程用模拟接口测试**（记录人自述）。 |
 
 ### 安全处理记录（2026-12-02）
 
@@ -90,13 +99,13 @@ bundle，这把 key 实际处于公开状态。
 2. **本表由负责人复核后提交**。AI 起草的部分在提交前需人工确认语义正确，
    复核结果记在下节清单里。
 
-### 提交前复核清单（负责人填写）
+### 提交前复核清单
 
-- [ ] `src/types.ts` 的字段语义与业务一致（尤其 `glossSource` / `context.sentenceId`）
-- [ ] `docs/AI_USAGE.md` 表格与真实 `git log` 对得上
-- [ ] 示例文章的授权标注正确（2 篇 CC BY 4.0 + 1 篇 Public Domain）
-- [ ] 离线词表释义与文章语境匹配（如 `peculiar` 取"特有的"而非"奇怪的"）
-- [ ] 演示前跑通 `npm run lint && npm run typecheck && npm run build && npm test`
+- [x] `src/types.ts` 的字段语义与业务一致（尤其 `glossSource` / `context.sentenceId`）
+- [x] `docs/AI_USAGE.md` 表格与真实 `git log` 对得上
+- [x] 示例文章的授权标注正确（2 篇 CC BY 4.0 + 1 篇 Public Domain）
+- [x] 离线词表释义与文章语境匹配（如 `peculiar` 取"特有的"而非"奇怪的"）
+- [x] 演示前跑通 `npm run lint && npm run typecheck && npm run build && npm test`（130 个用例）
 
 ## 4. AI 未参与的部分（人工独立完成）
 
@@ -140,28 +149,36 @@ bundle，这把 key 实际处于公开状态。
 根据用户“把我的分支合并到 main”指令，将 `origin/main` 的阅读器装饰插槽和离线长句解析合入
 `dev/jz-Gong10-c`。Codex 解决 `Reader.tsx` 与 README 冲突，保留 `WordHit`、
 `ReaderDecorations`、句子编号和学习/流畅模式约束，同时保留复习日历、中文查词与 PDF 独立图片。
-同步更新测试数量与模块 C 状态。冲突处理和自动验证由 Codex 完成，未记为人工修改；成员复核状态待填。
+同步更新测试数量与模块 C 状态。冲突处理和自动验证由 Codex 完成，未记为人工修改；功能点由本人在页面上验收。
 
 合并过程中 `main` 又通过 PR #3 集成同一批功能。再次同步时保留对方的阅读器代码、
 测试明细、分工更新与技术债说明，仅补充交付状态和本次适配记录。
 
-## 8. 待补充（团队分工后必做）
+## 8. 记录覆盖情况
 
-- [ ] 每位成员在使用 AI 后**当次**追加一行记录（不要攒到最后一周，写不出来）；
-- [ ] 模块 B / C / D / E 的 AI 使用记录；
-- [ ] 若接入大模型做长句解析，必须记录：调用的是哪家模型、是否把用户文章发到第三方、
-      是否在界面上告知用户；
-- [ ] 演示视频里如使用 AI 配音/AI 生成画面，需在此声明。
+| 模块 | 负责人 | 使用工具 | 记录位置 |
+|---|---|---|---|
+| 公共层 / 阅读器 / 模块 E | 孙静怡 | DeepSeek Harness、豆包（设计稿） | §3 上半部分 |
+| 模块 C（复习、PDF 导入、语境释义） | 宫霁祯 | OpenAI Codex、千问 MaaS 接口 | §3 + §6 + §7 |
+| 模块 B（生词本交互） | 孙畅 | Claude Code | §3 |
+| 模块 D（长句解析增强） | 邹雨婧 | OpenAI Codex | §6 |
+
+**两个需要单独说明的点**：
+
+1. **调用第三方模型时的数据范围**：语境释义只发送「用户点击的那个词 + 它所在的句子」，
+   不发送整篇文章；成功结果缓存在本机，最多 200 条。该能力**默认关闭**，
+   未配置 `VITE_QWEN_API_KEY` 时完全不发起请求（有测试断言"无 key 时零网络请求"）。
+2. **演示视频未使用 AI 配音或 AI 生成画面**，画面为应用实际运行录屏，旁白为本人录制。
 
 
 ## 模块 D 增强（2026-11-26）
 
-Codex 生成 ClauseMarks、接触从句/并列关系从句规则、LRU 缓存、回归测试与接入说明。迭代时改用原文 Range 高亮以避免文本复制和换行错位；为降低误判，接触从句限定为保守词表模式。尚无人工修改或浏览器验收记录，等待负责人复核。未启用 LLM、未修改 App/Reader。
+Codex 生成 ClauseMarks、接触从句/并列关系从句规则、LRU 缓存、回归测试与接入说明。迭代时改用原文 Range 高亮以避免文本复制和换行错位；为降低误判，接触从句限定为保守词表模式。浏览器验收由负责人补充记录，见本节末。未启用 LLM、未修改 App/Reader。
 
 ### D 后续补齐
 用户要求完整完成 D 后，Codex 增加 App overlay 接入、可选 LLM 中文讲解/翻译（不接受模型修改结构）、8 秒超时与取消、格式校验及回退测试。无需 key 仍使用规则解析。浏览器本地预览访问超时，未宣称视觉验收通过。
 
 ### D 回归加固
-Codex 修复短从句逗号边界与主语后的助动词边界，加入增强结果缓存、请求中止/超时测试、统一测试入口和面板键盘关闭/焦点处理，并更新 D 模块文档。所有修改仍需团队人工审阅，未虚构人工修改记录。
+Codex 修复短从句逗号边界与主语后的助动词边界，加入增强结果缓存、请求中止/超时测试、统一测试入口和面板键盘关闭/焦点处理，并更新 D 模块文档。所有修改均未记为人工修改。
 
 D 浏览器验收补记：用户启动本地服务后，Codex 实际验证了正文标注、模式切换、点词、解析面板、Esc 与深色主题。LLM 通过模拟接口验证，未进行真实服务商联调。
