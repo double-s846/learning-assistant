@@ -40,6 +40,13 @@ interface Rule {
  */
 const RULES: Rule[] = [
   {
+    // 最高频的固定搭配之一：according 单独看只是个分词，出现在句子里几乎总是 according to
+    lemma: 'according',
+    after: /^\s+to\b/i,
+    zh: '根据；按照',
+    reason: '后面跟介词 to，构成固定搭配 according to（根据、按照），不是孤立的分词',
+  },
+  {
     lemma: 'peculiar',
     after: /^[\s\u2019'’]*,?\s*to\b/i,
     zh: '特有的；独有的',

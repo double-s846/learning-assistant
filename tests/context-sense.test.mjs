@@ -9,6 +9,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { senseInContext, shouldShowSense } from '../src/lib/context-sense.ts'
 
+test('according to：给出固定搭配的义项，而不是「分词」', () => {
+  const sense = senseInContext(
+    'according',
+    'The trees were not distributed according to the wealth of a neighbourhood.',
+  )
+  assert.ok(sense, 'according to 应命中规则')
+  assert.match(sense.zh, /根据|按照/)
+})
+
 test('peculiar to：给出「特有的」而不是「奇怪的」', () => {
   const sense = senseInContext('peculiar', 'This attitude is peculiar to the region.')
   assert.ok(sense)
