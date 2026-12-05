@@ -117,10 +117,10 @@ API 细节见 `src/features/reader/README.md`。
 
 | 模块 | 目录 | 交付内容 | 难度 | 负责人 | 状态 |
 |---|---|---|---|---|---|
-| **B 查词与生词本** | `src/features/vocab/` | 搜索、按文章/盒子筛选、标签、批量删除、导出 CSV、**整句翻译** | 中 | Selena14111 | 🚧 待开工 |
-| **C 复习队列与日历** | `src/features/review/` | 复习卡片、三档评分、日历热力图、记忆曲线、每日目标 | 中 | jz-Gong10 | 🟡 复习/日历/目标已实现，记忆曲线待补 |
+| **B 查词与生词本** | `src/features/vocab/` | 搜索、按文章/盒子筛选、标签、批量删除、导出 CSV | 中 | Selena14111 | 🚧 待开工 |
+| **C 复习队列与日历** | `src/features/review/` | 复习卡片、三档评分、日历热力图、每日目标 | 中 | jz-Gong10 | 🟡 复习/日历/目标已实现，记忆曲线待补 |
 | **D 长句解析** | `src/features/parse/` | 规则层**已完成**（`lib/clause.ts` + 8 单测）；接手做：正文内联标注、接触/并列从句、缓存、可选 LLM 增强 | **难** | zouyujing20070207 | 🟡 规则层已交付 |
-| **E 朗读与跟读** | `src/features/tts/` | 逐句朗读、当前句高亮跟随、自动滚动、语速音色、暂停继续、**阅读时长统计** | 简单 | double-s846 | 🚧 待开工 |
+| **E 朗读与跟读** | `src/features/tts/` | 逐句朗读、当前句高亮跟随、自动滚动、语速音色、暂停继续 | 简单 | double-s846 | 🚧 待开工 |
 
 > 配平逻辑：D 最难，前一半由最熟代码的人先做掉（否则会卡住整个赛题的基础功能点 7）；
 > 接手的人做"从能跑到好用"的增强，工作量足够且有展示价值。
@@ -133,7 +133,7 @@ API 细节见 `src/features/reader/README.md`。
 `src/features/vocab/VocabDrawer.tsx` 与 `vocab.css`，未触碰公共层。
 
 **模块 C（宫霁祯）**：`ReviewPanel.tsx` 与 `CalendarHeatmap.tsx` 已实现复习卡片、三档评分、
-月历筛选和新增生词目标，并已适配当前阅读器插槽。后续可基于 `VocabEntry.reviews` 补记忆曲线；
+月历筛选和新增生词目标，并已适配当前阅读器插槽。后续可基于 `VocabEntry.reviews` 做更多统计；
 复习和日期算法继续复用 `lib/srs.ts`。
 
 **模块 D（zouyujing）**：规则层已完成，先读 `src/features/parse/README.md` 与

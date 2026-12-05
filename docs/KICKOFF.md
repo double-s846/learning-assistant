@@ -50,7 +50,7 @@
 · 第一步：读 src/features/vocab/README.md → 跑起来点几个词 → 加搜索框
 
 【模块 C · 复习队列与日历】jz-Gong10 → dev/jz-Gong10-c
-· 状态：已完成并合入 main（复习卡片、三档评分、日历热力图、记忆曲线、每日目标）
+· 状态：已完成并合入 main（复习卡片、三档评分、日历热力图、每日目标）
 · 当前待办：同步最新 main、修边角。暂时不要再加 PDF 功能
 · 第一步：git fetch origin && git switch dev/jz-Gong10-c && git merge origin/main
 

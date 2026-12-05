@@ -96,7 +96,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 **分支**：`dev/jz-Gong10-c` · **目录**：`src/features/review/`
 
 > 🟢 **状态：复习卡片、三档评分、热力图和每日目标已实现**，并完成阅读器插槽与长句解析接口的合并适配。
-> 后续增强项为记忆曲线；合并约定继续参考 **[MERGE-NOTES.md](MERGE-NOTES.md)**。
+> 后续增强项见下方清单；合并约定继续参考 **[MERGE-NOTES.md](MERGE-NOTES.md)**。
 
 ## 你已经有这些（算法全部写好了，你只写界面）
 
@@ -134,7 +134,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 ## 三个别做错的地方
 
 1. 日期只用 `srs.ts` 的函数；
-2. 不要删 `VocabEntry.reviews` 历史（日历和记忆曲线都依赖它）；
+2. 不要删 `VocabEntry.reviews` 历史（日历与复习统计都依赖它）；
 3. 不要改 `Reader.tsx`。
 
 ---
