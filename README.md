@@ -336,7 +336,7 @@ learning-assistant/
 | 3 | zouyujing | [@zouyujing20070207](https://github.com/zouyujing20070207) | `dev/zouyujing20070207-d` | **模块 D** 长句解析增强（正文内联标注/接触从句/缓存/可选 LLM） |
 | 4 | Selena | [@Selena14111](https://github.com/Selena14111) | `dev/Selena14111-b` | **模块 B** 查词与生词本（搜索/筛选/标签/CSV 导出） |
 
-> 提交数与文件数见 [docs/04-成员贡献.md](docs/04-成员贡献.md)，可自行用 `git log --format='%ae'` 复核。
+> 提交数与文件数见 [docs/04-成员贡献.md](docs/04-成员贡献.md)。表中数字为 **2026-12-05 冻结版本**（81 / 8 / 6 / 2，合计 97），可用 `git log --format='%ae' | sort | uniq -c | sort -rn` 复核当前值。
 
 **协作方式**：一人一分支 → 开 PR → 以 **Merge commit** 合入 `main`（不用 Squash，否则提交粒度被压平、分工统计失真）。
 PR 记录即分工证据，同时承载 AI 使用说明（见 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)）。
